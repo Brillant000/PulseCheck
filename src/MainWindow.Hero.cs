@@ -1,0 +1,75 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
+namespace PulseCheck;
+
+/// <summary>The top of the Diagnostic tab: big score ring, verdict, and one tile per area.</summary>
+public partial class MainWindow
+{
+    static readonly (string title, string[] cats)[] Tiles =
+    {
+        ("ui.tile_system", new[] { "cat.system", "cat.storage" }),
+        ("ui.tile_security", new[] { "cat.security" }),
+        ("ui.tile_network", new[] { "cat.network" }),
+        ("ui.tile_newpc", new[] { "cat.newpc" }),
+    };
+
+    Border Hero()
+    {
+        bool scanned = results.Count > 0;
+        int score = scanned ? Scanner.Score(results) : 0;
+        int fail = results.Count(r => r.Status == Status.Fail), warn = results.Count(r => r.Status == Status.Warn);
+
+        var ring = new ScoreRing { Width = 164, Height = 164, HorizontalAlignment = HorizontalAlignment.Center };
+        ring.SetScore(scanned ? score : null);
+
+        var col = new StackPanel { Margin = new Thickness(22, 18, 22, 16) };
+        col.Children.Add(ring);
+
+        if (!scanned)
+        {
+            var t1 = Text(Loc.T("ui.welcome_title"), 20, FontWeights.SemiBold, "Ink", new Thickness(0, 12, 0, 0)); t1.TextAlignment = TextAlignment.Center;
+            var t2 = Text(Loc.T("ui.welcome"), 13.5, null, "Muted", new Thickness(8, 8, 8, 0)); t2.TextAlignment = TextAlignment.Center;
+            col.Children.Add(t1); col.Children.Add(t2);
+        }
+        else
+        {
+            string verdict = score >= 90 ? "ui.v_excellent" : score >= 75 ? "ui.v_good" : score >= 60 ? "ui.v_watch" : "ui.v_bad";
+            var v = Text(Loc.T(verdict), 20, FontWeights.SemiBold, "Ink", new Thickness(0, 10, 0, 0)); v.TextAlignment = TextAlignment.Center;
+            var s = Text(fail + warn == 0 ? Loc.T("ui.v_none") : Loc.T("ui.v_n", fail, warn), 13.5, null, "Muted", new Thickness(0, 2, 0, 16)); s.TextAlignment = TextAlignment.Center;
+            col.Children.Add(v); col.Children.Add(s);
+
+            var grid = new UniformGrid { Columns = 2 };
+            foreach (var (title, cats) in Tiles) grid.Children.Add(Tile(title, cats));
+            col.Children.Add(grid);
+        }
+
+        var card = Card(col);
+        card.CornerRadius = new CornerRadius(16);
+        return card;
+    }
+
+    Border Tile(string titleKey, string[] cats)
+    {
+        var items = results.Where(r => cats.Contains(r.Category)).ToList();
+        int bad = items.Count(r => r.Status is Status.Fail or Status.Warn);
+        bool fail = items.Any(r => r.Status == Status.Fail);
+        string tone = fail ? "Bad" : bad > 0 ? "Warn" : "Ok";
+
+        var dot = new Ellipse { Width = 12, Height = 12, Fill = Theme.Br(tone), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        var text = new StackPanel();
+        text.Children.Add(Text(Loc.T(titleKey), 14.5, FontWeights.SemiBold));
+        text.Children.Add(Text(bad == 0 ? Loc.T("ui.tile_ok") : Loc.T("ui.tile_n", bad), 12.5, null, bad == 0 ? "Muted" : tone));
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 12, 16, 12) };
+        row.Children.Add(dot); row.Children.Add(text);
+
+        return new Border
+        {
+            Background = Theme.Br("Soft"), CornerRadius = new CornerRadius(12), Margin = new Thickness(5),
+            BorderThickness = new Thickness(1), BorderBrush = bad == 0 ? Theme.Br("Line") : Theme.Br(tone), Child = row,
+        };
+    }
+}

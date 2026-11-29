@@ -39,7 +39,29 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="22,10"/>
         </Style>
-        <Style x:Key="Seg" TargetType="RadioButton">
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" IsTabStop="False" Focusable="False"/></Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource Line}" CornerRadius="5" Margin="3,0,1,0"/></ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" IsTabStop="False" Focusable="False"/></Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>        <Style x:Key="Seg" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -80,7 +102,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Image Source="Assets/pulsecheck.ico" Width="54" Height="54" VerticalAlignment="Top"/>
+            <Image Source="Assets/logo.png" Width="58" Height="58" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
             <StackPanel Grid.Column="1" Margin="16,2,16,0" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="PulseCheck" FontSize="27" FontWeight="Bold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
@@ -88,7 +110,7 @@
                 </StackPanel>
                 <TextBlock x:Name="Tagline" Foreground="{DynamicResource Muted}" FontSize="13.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
             </StackPanel>
-            <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+            <StackPanel Grid.Column="2" HorizontalAlignment="Center" Visibility="Collapsed">
                 <local:ScoreRing x:Name="Ring" Width="96" Height="96"/>
                 <TextBlock x:Name="ScoreLabel" FontSize="12" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,2,0,0"/>
             </StackPanel>

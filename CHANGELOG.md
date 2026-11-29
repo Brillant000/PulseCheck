@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- **New look.** The Diagnostic tab opens on a big score ring with a verdict (excellent, good, needs attention, poor) and one tile per area (system and storage, security, network, new-PC checks), each showing "all good" or how many items to check. Dark is now the default theme (your choice with the theme button is remembered), with a refined dark palette, rounded cards and a slimmer scroll bar.
+- **New logo: the score ring with a pulse line.** Redrawn for every size: the pulse line from 44 px up, a ring with a centre dot at 16, 24 and 32 px where a line cannot be read. The app header uses a 256 px image instead of stretching a small icon. Store package: high-DPI variants (100 to 400 %) of every logo, and "unplated" taskbar and app-list icons so Windows does not paint a coloured plate behind the corners. The drawing script is `packaging/make-logo.ps1`.
+- 141 tests.
 ## 1.5.0
 
 - **New: automatic check.** PulseCheck can now check the PC by itself, in the background, without opening a window: after each startup, once a day, or once a week (your choice). Each check is read-only, saves an HTML report in `Documents\PulseCheck\Rapports` (the 20 latest are kept) and shows a notification with the score; clicking it opens the report.

@@ -12,23 +12,37 @@ public static class Theme
 
     static readonly Dictionary<string, (string light, string dark)> Tokens = new()
     {
-        ["Bg"] = ("#F5F8F7", "#0A1317"),
-        ["Surface"] = ("#FFFFFF", "#101D23"),
-        ["Soft"] = ("#E9F0EE", "#14242B"),
-        ["Ink"] = ("#0F1B2D", "#E6EEEC"),
-        ["Muted"] = ("#51616F", "#9BAEB5"),
-        ["Line"] = ("#D8E2DF", "#21343B"),
-        ["Accent"] = ("#1F4FE0", "#7F9DFF"),
-        ["AccentInk"] = ("#FFFFFF", "#0A1317"),
-        ["Ok"] = ("#0B8A5F", "#34D399"),
-        ["Warn"] = ("#965F00", "#FBBF24"),
-        ["Bad"] = ("#BE301B", "#F87171"),
+        ["Bg"] = ("#F5F8F7", "#0E1424"),
+        ["Surface"] = ("#FFFFFF", "#161E33"),
+        ["Soft"] = ("#E9F0EE", "#1B2640"),
+        ["Ink"] = ("#0F1B2D", "#E8ECF6"),
+        ["Muted"] = ("#51616F", "#8B95AD"),
+        ["Line"] = ("#D8E2DF", "#232C45"),
+        ["Accent"] = ("#1F4FE0", "#4D7CFF"),
+        ["AccentInk"] = ("#FFFFFF", "#FFFFFF"),
+        ["Ok"] = ("#0B8A5F", "#2EE59D"),
+        ["Warn"] = ("#965F00", "#F2B84B"),
+        ["Bad"] = ("#BE301B", "#FF7A7A"),
         ["Info"] = ("#3B6FB6", "#7FA8E8"),
         ["On"] = ("#FFFFFF", "#04130E"),
-        ["Fix"] = ("#8A5600", "#FBBF24"),
+        ["Fix"] = ("#8A5600", "#F2B84B"),
     };
 
     public static IEnumerable<string> Keys => Tokens.Keys;
+
+    static string PrefFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PulseCheck", "theme.txt");
+
+    /// <summary>Dark is the default look; the choice made with the theme button is remembered.</summary>
+    public static void Load()
+    {
+        Dark = true;
+        try { if (File.Exists(PrefFile)) Dark = File.ReadAllText(PrefFile).Trim() != "light"; } catch { }
+    }
+
+    public static void Save()
+    {
+        try { Directory.CreateDirectory(Path.GetDirectoryName(PrefFile)!); File.WriteAllText(PrefFile, Dark ? "dark" : "light"); } catch { }
+    }
 
     public static void Detect()
     {
@@ -63,13 +77,13 @@ public sealed class ScoreRing : FrameworkElement
         double size = Math.Min(ActualWidth, ActualHeight);
         if (size <= 0) return;
         var c = new Point(ActualWidth / 2, ActualHeight / 2);
-        double r = size / 2 - 7;
-        dc.DrawEllipse(null, new Pen(Theme.Br("Soft"), 9), c, r, r);
+        double th = Math.Max(8, size * 0.085), r = size / 2 - th * 0.8;
+        dc.DrawEllipse(null, new Pen(Theme.Br("Soft"), th), c, r, r);
 
         if (score is int s)
         {
             var col = Theme.Br(s >= 85 ? "Ok" : s >= 60 ? "Warn" : "Bad");
-            var pen = new Pen(col, 9) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            var pen = new Pen(col, th) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
             if (s >= 100) dc.DrawEllipse(null, pen, c, r, r);
             else if (s > 0)
             {

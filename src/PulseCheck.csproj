@@ -10,7 +10,7 @@
     <RootNamespace>PulseCheck</RootNamespace>
     <ApplicationIcon>Assets\pulsecheck.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <Product>PulseCheck</Product>
     <Description>PC and network health check, made for new computers</Description>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -24,6 +24,7 @@
     <EmbeddedResource Include="Lang\*.json" />
     <EmbeddedResource Include="Data\*.json" />
     <Resource Include="Assets\pulsecheck.ico" />
+    <Resource Include="Assets\logo.png" />
   </ItemGroup>
 
 </Project>

@@ -31,7 +31,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Theme.Detect();
+        Theme.Load();
         if (Arg("--theme") is string th) Theme.Dark = th == "dark";
         Loc.Set(Arg("--lang") ?? Loc.Detect());
         solutions = Arg("--view") == "solutions";
@@ -135,7 +135,7 @@ public partial class MainWindow : Window
         PrivacyText.Text = Loc.T("ui.privacy") + (Scanner.IsAdmin ? "" : "  " + Loc.T("ui.not_admin"));
     }
 
-    void Theme_Click(object sender, RoutedEventArgs e) { Theme.Dark = !Theme.Dark; ApplyTheme(); Render(); }
+    void Theme_Click(object sender, RoutedEventArgs e) { Theme.Dark = !Theme.Dark; Theme.Save(); ApplyTheme(); Render(); }
 
     async void Scan_Click(object sender, RoutedEventArgs e) => await ScanAsync();
 
@@ -238,37 +238,16 @@ public partial class MainWindow : Window
     {
         ResultsPanel.Children.Clear();
         Ring.SetScore(results.Count > 0 ? Scanner.Score(results) : null);
-        if (!solutions) ResultsPanel.Children.Add(AutoCard());
-        if (solutions) RenderSolutions(); else RenderDiagnostic();
+        if (solutions) { RenderSolutions(); return; }
+        ResultsPanel.Children.Add(Hero());
+        ResultsPanel.Children.Add(AutoCard());
+        RenderDiagnostic();
     }
 
     // ------------------------------------------------------------------ diagnostic view
     void RenderDiagnostic()
     {
-        if (results.Count == 0)
-        {
-            Ring.SetScore(null);
-            var sp = new StackPanel { Margin = new Thickness(24) };
-            sp.Children.Add(Text(Loc.T("ui.welcome_title"), 19, FontWeights.SemiBold));
-            sp.Children.Add(Text(Loc.T("ui.welcome"), 14, null, "Muted", new Thickness(0, 8, 0, 0)));
-            ResultsPanel.Children.Add(Card(sp));
-            return;
-        }
-
-        int fail = results.Count(r => r.Status == Status.Fail), warn = results.Count(r => r.Status == Status.Warn),
-            ok = results.Count(r => r.Status == Status.Ok);
-        Ring.SetScore(Scanner.Score(results));
-
-        var pills = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
-        foreach (var (n, key, col) in new[] { (fail, "ui.problems", "Bad"), (warn, "ui.warnings", "Warn"), (ok, "ui.ok", "Ok") })
-        {
-            var inner = new StackPanel { Margin = new Thickness(20, 9, 20, 9) };
-            inner.Children.Add(new TextBlock { Text = n.ToString(), FontSize = 24, FontWeight = FontWeights.Bold, Foreground = Theme.Br(col), HorizontalAlignment = HorizontalAlignment.Center });
-            inner.Children.Add(Text(Loc.T(key), 12, null, "Muted"));
-            var c = Card(inner); c.Margin = new Thickness(0, 0, 10, 0);
-            pills.Children.Add(c);
-        }
-        ResultsPanel.Children.Add(pills);
+        if (results.Count == 0) return;
 
         RenderApplied();
 
