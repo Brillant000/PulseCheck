@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0
+
+- **Speedtest tab.** Measures latency, jitter, download and upload speed over several connections to Cloudflare's public servers, with a live gauge, what your connection allows (HD, 4K, video calls, online gaming) and the last five tests. Jitter ignores isolated spikes.
+- **Settings tab.** Launch PulseCheck when Windows starts (it appears in Task Manager, Startup tab, and in Windows Settings > Apps > Startup), always run as administrator for fuller results (manual launches only, never at sign-in), the PulseCheck icon on the Desktop (offered at first launch), and the theme.
+- **The automatic check now uses the Startup entry** instead of a scheduled task at sign-in (the weekly Sunday check stays a scheduled task). Versions 1.5 and 1.6 are migrated; a copy never takes over the tasks of another copy.
+- **Solutions: the best investment.** The tab now opens on the part to upgrade first for your usage and why, then the four parts (graphics card, processor, memory, storage) at a glance: good enough or to upgrade.
+- **New tagline:** "Complete PC and network check-up, with advice tailored to you" (four languages, site, Store).
+- **Trial and subscription code (30 days free, then 4.99 EUR per month), switched off.** It stays off until the subscription exists in Partner Center, so nobody is locked out before they can subscribe.
+- Store package: StartupTask declared (off until turned on in the app), Windows Runtime APIs (target framework net8.0-windows10.0.19041.0).
+- 177 tests.
 ## 1.6.1
 
 - **The automatic check has its own tab**, next to Solutions, with a small "NEW" badge (it turns into a green "ON" badge once enabled). The tab holds the activation card (turn on, change frequency, turn off) and the list of the five latest checks, each with a button that opens its report. The Diagnostic tab now keeps the score ring and the area tiles.

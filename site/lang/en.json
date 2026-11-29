@@ -16,7 +16,7 @@
   "sol.alt": "PulseCheck Solutions tab with upgrade suggestions and the reasons behind them",
   "a7": "Yes. After a scan, the Solutions tab compares your graphics card, processor, memory, drives and screen with your usage (gaming, video and 3D, work, development) and explains what is worth upgrading and why. Performance classes are estimates, and there are no ads or affiliate links, so compare current reviews and prices before buying.",
   "shot.h2": "See it in action", "shot.alt": "PulseCheck window showing the health score and the items that need attention",
-  "meta.title": "PulseCheck – Free PC health check for new computers",
+  "meta.title": "PulseCheck – Free PC and network health check",
   "meta.desc": "Free, open-source Windows health check for new PCs: real specs, battery wear, RAM speed, preinstalled junk, drives, security, network. 100 % local.",
   "nav.features": "What it checks", "nav.newpc": "New PC", "nav.trust": "Trust", "nav.download": "Download",
 
@@ -114,7 +114,7 @@
   "pv.n1": "Ping to your router, to 1.1.1.1 (Cloudflare) and to 8.8.8.8 (Google)",
   "pv.n2": "A DNS lookup and an HTTPS connection to www.microsoft.com",
   "pv.n3": "One small request to www.msftconnecttest.com to detect captive portals",
-  "pv.n4": "Optional: a 10 MB download from speed.cloudflare.com for the speed test",
+  "pv.n4": "The Speedtest tab, only when you start it: random test data downloaded from and uploaded to speed.cloudflare.com (Cloudflare), plus the optional 10 MB download of the scan. Nothing about you is sent",
   "pv.s4.h": "What the app changes",
   "pv.s4.p": "Scanning changes nothing. If you press Fix and confirm, PulseCheck applies only the change it announced: a Windows setting for your account, a startup entry, temporary files, or a Microsoft Store app you ticked. It never installs software and never changes your antivirus or firewall. Each change is recorded in a log file in the PulseCheck folder of your local app data, and most changes can be undone from the app.",
   "pv.s5.h": "This website",

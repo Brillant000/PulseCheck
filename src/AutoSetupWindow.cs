@@ -11,23 +11,28 @@ namespace PulseCheck;
 public sealed class AutoSetupWindow : Window
 {
     AutoFreq? chosen;
+    bool desktop;
+    CheckBox? deskBox;
     AutoFreq selected;
     readonly Dictionary<AutoFreq, (Border card, RadioButton radio)> options = new();
 
     public static string FreqName(AutoFreq f) => Loc.T(f switch { AutoFreq.Startup => "ac.f_startup", AutoFreq.Daily => "ac.f_daily", _ => "ac.f_weekly" });
 
     /// <param name="current">null when the check is off (first activation); otherwise the frequency now in use.</param>
-    public static AutoFreq? Ask(Window owner, AutoFreq? current)
+    /// <summary>What the user picked: a frequency (null = not now) and, when offered, whether to put the icon on the Desktop.</summary>
+    public readonly record struct Result(AutoFreq? Freq, bool Desktop);
+
+    public static Result Ask(Window owner, AutoFreq? current, bool offerDesktop = false)
     {
-        var w = new AutoSetupWindow(owner, current);
+        var w = new AutoSetupWindow(owner, current, offerDesktop);
         w.ShowDialog();
-        return w.chosen;
+        return new Result(w.chosen, w.desktop);
     }
 
     /// <summary>Renders the window to a PNG (used to review the design without clicking).</summary>
     public static void Preview(Window owner, string path)
     {
-        var w = new AutoSetupWindow(owner, null);
+        var w = new AutoSetupWindow(owner, null, true);
         w.Show(); w.UpdateLayout();
         var el = (FrameworkElement)w.Content;
         var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, PixelFormats.Pbgra32);
@@ -38,7 +43,7 @@ public sealed class AutoSetupWindow : Window
         w.Close();
     }
 
-    AutoSetupWindow(Window owner, AutoFreq? current)
+    AutoSetupWindow(Window owner, AutoFreq? current, bool offerDesktop)
     {
         Owner = owner; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         foreach (var k in owner.Resources.Keys) Resources[k] = owner.Resources[k];   // same theme and button styles
@@ -78,11 +83,17 @@ public sealed class AutoSetupWindow : Window
             Foreground = Theme.Br("Muted"), Margin = new Thickness(0, 6, 0, 18),
         });
 
+        if (offerDesktop)
+        {
+            deskBox = new CheckBox { Content = Loc.T("ac.desktop_opt"), IsChecked = true, Margin = new Thickness(0, 0, 0, 16), Foreground = Theme.Br("Ink"), FontSize = 13.5 };
+            root.Children.Add(deskBox);
+        }
+
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var later = new Button { Content = Loc.T("ac.setup_later"), Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 10, 0), IsCancel = true };
-        later.Click += (_, _) => Close();
+        later.Click += (_, _) => { desktop = deskBox?.IsChecked == true; Close(); };
         var yes = new Button { Content = Loc.T(current == null ? "ac.setup_yes" : "ac.setup_save"), Style = (Style)FindResource("Primary"), Margin = new Thickness(0), IsDefault = true };
-        yes.Click += (_, _) => { chosen = selected; Close(); };
+        yes.Click += (_, _) => { chosen = selected; desktop = deskBox?.IsChecked == true; Close(); };
         buttons.Children.Add(later); buttons.Children.Add(yes);
         root.Children.Add(buttons);
 

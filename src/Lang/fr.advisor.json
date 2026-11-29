@@ -157,5 +157,21 @@
   "fx.n.startup": "{0} programme(s) désactivé(s) au démarrage.",
   "fx.t.bloat": "Supprimer les applications Store préinstallées", "fx.p.bloat": "Supprimer les applications du Microsoft Store que vous cochez, pour votre compte uniquement.", "fx.p.bloat2": "Vous pourrez toujours les réinstaller depuis le Microsoft Store.", "fx.n.bloat": "{0} application(s) supprimée(s).", "fx.nobloat": "Aucune application Store à supprimer automatiquement. Utilisez Paramètres > Applications pour les autres logiciels.",
   "fx.p.cleantemp_more": "Supprimer au moins {0} Mo de fichiers temporaires ({1}+ fichiers) datant de plus d'un jour dans votre dossier temporaire.", "fx.e.tempunsafe": "Votre dossier temporaire ({0}) ne ressemble pas à un dossier temporaire normal : PulseCheck n'y supprimera rien.",
-  "err.title": "PulseCheck", "err.body": "Une erreur inattendue s'est produite, mais PulseCheck continue de fonctionner. Rien n'a été envoyé. Les détails techniques sont enregistrés sur ce PC : {0}\n\nSi cela se répète, signalez-le sur la page du projet et relisez le fichier avant de le partager : il peut contenir des chemins de fichiers."
+  "err.title": "PulseCheck", "err.body": "Une erreur inattendue s'est produite, mais PulseCheck continue de fonctionner. Rien n'a été envoyé. Les détails techniques sont enregistrés sur ce PC : {0}\n\nSi cela se répète, signalez-le sur la page du projet et relisez le fichier avant de le partager : il peut contenir des chemins de fichiers.",
+  "a.best.title": "Le meilleur investissement",
+  "a.best.sub": "Selon votre usage ({0}), le composant à améliorer en premier est : {1}. C'est celui qui limite le plus votre PC.",
+  "a.best.none": "Aucune amélioration matérielle ne se justifie pour cet usage : votre PC est bien équilibré. Inutile de dépenser dans un composant.",
+  "a.cmp.heading": "Vos composants en un coup d'œil",
+  "a.cmp.t_gpu": "Carte graphique",
+  "a.cmp.t_cpu": "Processeur",
+  "a.cmp.t_ram": "Mémoire",
+  "a.cmp.t_storage": "Stockage",
+  "a.cmp.gpu": "{0} · classe {1} sur 10",
+  "a.cmp.cpu": "{0} · {1} cœurs",
+  "a.cmp.ram": "{0} Go {1} à {2} MT/s",
+  "a.cmp.storage": "{0} · {1} Go libres sur le disque système",
+  "a.cmp.ok": "Suffisant",
+  "a.cmp.weak": "À améliorer",
+  "a.cmp.first": "À améliorer en premier",
+  "a.sec.other": "Autres améliorations possibles"
 }

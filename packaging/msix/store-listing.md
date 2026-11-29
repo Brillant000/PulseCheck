@@ -8,7 +8,7 @@ Submitted on 2026-11-27 (version 1.4.1.0, submission 1): EN/FR/ES/DE listings us
 **Product name:** PulseCheck
 
 **Short description (max 100 characters):**
-Free PC and network health check for new computers, with fixes you confirm one by one.
+Free PC and network health check with tailored advice and fixes you confirm one by one.
 
 **Description:**
 Just unboxed a new PC? PulseCheck checks it in a few minutes, so you can spot problems while you can still return it.
@@ -37,7 +37,7 @@ First Microsoft Store release.
 **Nom :** PulseCheck
 
 **Description courte :**
-Diagnostic gratuit du PC et du réseau, pensé pour les ordinateurs neufs, avec des corrections que vous confirmez une à une.
+Diagnostic gratuit du PC et du réseau, avec des conseils sur mesure et des corrections que vous confirmez une à une.
 
 **Description :**
 Vous venez de déballer un PC neuf ? PulseCheck le vérifie en quelques minutes, pour repérer les problèmes tant que vous pouvez encore le retourner.

@@ -157,5 +157,21 @@
   "fx.n.startup": "{0} program(s) switched off at startup.",
   "fx.t.bloat": "Remove preinstalled Store apps", "fx.p.bloat": "Remove the Microsoft Store apps you tick, for your account only.", "fx.p.bloat2": "You can reinstall any of them later from the Microsoft Store.", "fx.n.bloat": "{0} app(s) removed.", "fx.nobloat": "No removable Store app found. Use Settings > Apps for other software.",
   "fx.p.cleantemp_more": "Delete at least {0} MB of temporary files ({1}+ files) older than one day from your temporary folder.", "fx.e.tempunsafe": "Your temporary folder ({0}) does not look like a normal temp folder, so PulseCheck will not delete anything there.",
-  "err.title": "PulseCheck", "err.body": "Something unexpected went wrong, but PulseCheck is still running. Nothing was sent anywhere. Technical details were saved on this PC: {0}\n\nIf it keeps happening, please report it on the project page and check the file before sharing it: it can contain file paths."
+  "err.title": "PulseCheck", "err.body": "Something unexpected went wrong, but PulseCheck is still running. Nothing was sent anywhere. Technical details were saved on this PC: {0}\n\nIf it keeps happening, please report it on the project page and check the file before sharing it: it can contain file paths.",
+  "a.best.title": "The best investment",
+  "a.best.sub": "For your usage ({0}), the part to upgrade first is: {1}. It is the one holding your PC back the most.",
+  "a.best.none": "No hardware upgrade is justified for this usage: your PC is well balanced. No need to spend on a part.",
+  "a.cmp.heading": "Your parts at a glance",
+  "a.cmp.t_gpu": "Graphics card",
+  "a.cmp.t_cpu": "Processor",
+  "a.cmp.t_ram": "Memory",
+  "a.cmp.t_storage": "Storage",
+  "a.cmp.gpu": "{0} · class {1} of 10",
+  "a.cmp.cpu": "{0} · {1} cores",
+  "a.cmp.ram": "{0} GB {1} at {2} MT/s",
+  "a.cmp.storage": "{0} · {1} GB free on the system drive",
+  "a.cmp.ok": "Good enough",
+  "a.cmp.weak": "To upgrade",
+  "a.cmp.first": "Upgrade first",
+  "a.sec.other": "Other possible upgrades"
 }

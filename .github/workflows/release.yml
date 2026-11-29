@@ -49,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $notes = @"
-          **PulseCheck ${{ github.ref_name }}** - free PC and network health check, built for brand-new computers.
+          **PulseCheck ${{ github.ref_name }}** - free PC and network health check, with advice tailored to your usage.
 
           Download ``PulseCheck.exe`` and double-click it (Windows 10/11, 64-bit, .NET bundled).
           Windows SmartScreen may warn because the file is not code-signed yet: *More info > Run anyway*.

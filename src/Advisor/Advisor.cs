@@ -4,6 +4,9 @@ namespace PulseCheck;
 
 public enum SugKind { Quick, Settings, Upgrade }
 
+/// <summary>The four parts compared in the Solutions tab.</summary>
+public enum Part { Gpu, Cpu, Memory, Storage }
+
 /// <summary>One recommendation: why (A + B), what to do, and what to check before buying.</summary>
 public sealed record Suggestion(
     SugKind Kind, int Priority, Msg Title, IReadOnlyList<Msg> Because, Msg Action,
@@ -232,6 +235,19 @@ public static class Advisor
             list.Add(Make(SugKind.Upgrade, 3, "a.t.scratch", new[] { M("a.b.scratch1", h.SysFreeGB), M("a.b.scratch2") }, M("a.x.scratch"), 2, "a.gain.moderate"));
     }
 
+    /// <summary>Which component an upgrade suggestion is about (null for anything else).</summary>
+    public static Part? PartOf(Suggestion s) => s.Title.Key switch
+    {
+        "a.t.gpu" or "a.t.laptop" => Part.Gpu,
+        "a.t.cpu" or "a.t.platform" => Part.Cpu,
+        "a.t.ram" or "a.t.channel" => Part.Memory,
+        "a.t.ssd" or "a.t.scratch" => Part.Storage,
+        _ => null,
+    };
+
+    /// <summary>The upgrade that matters most for the chosen usage: lowest priority number, then cheapest. Null when the PC is balanced.</summary>
+    public static Suggestion? Best(IEnumerable<Suggestion> all) =>
+        all.Where(s => s.Kind == SugKind.Upgrade && PartOf(s) != null).OrderBy(s => s.Priority).ThenBy(s => s.Cost).FirstOrDefault();
     /// <summary>Quick wins first, then settings, then upgrades; inside a group the most valuable first.</summary>
     public static List<Suggestion> Sorted(List<Suggestion> list) =>
         list.OrderBy(s => s.Kind).ThenBy(s => s.Priority).ThenBy(s => s.Cost).ToList();

@@ -25,7 +25,7 @@ public partial class MainWindow : Window
     string? Arg(string name) { var i = Array.IndexOf(cli, name); return i >= 0 && i + 1 < cli.Length ? cli[i + 1] : null; }
     bool Has(string name) => cli.Contains(name);
 
-    RadioButton? viewScan, viewSol, viewAuto;
+    RadioButton? viewScan, viewSol, viewAuto, viewSettings;
     readonly Dictionary<Usage, RadioButton> profileButtons = new();
 
     public MainWindow()
@@ -41,6 +41,12 @@ public partial class MainWindow : Window
         Loc.Set(Arg("--lang") ?? Loc.Detect());
         solutions = Arg("--view") == "solutions";
         autoView = Arg("--view") == "auto";
+        settingsView = Arg("--view") == "settings";
+        speedView = Arg("--view") == "speed";
+        if (Has("--paywall-preview"))   // documentation only: shows the trial-ended screen without saving anything
+        {
+            Licensing.EnabledOverride = true; AppSettings.Current.TrialStartUtc = DateTime.UtcNow.AddDays(-40); license = LicenseState.Locked;
+        }
         if (Enum.TryParse<Usage>(Arg("--profile"), true, out var up)) usage = up;
         VersionText.Text = "v" + Ver;
         BuildLangPanel();
@@ -56,7 +62,13 @@ public partial class MainWindow : Window
         {
             var shot = Arg("--screenshot");
             if (Arg("--auto-preview") is string ap) { AutoSetupWindow.Preview(this, ap); Application.Current.Shutdown(); return; }
-            if (shot == null) { await OfferAutoOnFirstLaunch(); return; }
+            if (shot == null)
+            {
+                if (App.StartedAtLogon) { BackgroundCheckAtLogon(); return; }   // opened by Windows: no offer window
+                await RefreshLicense();
+                if (license != LicenseState.Locked) await OfferAutoOnFirstLaunch();
+                return;
+            }
             SpeedBox.IsChecked = Has("--speed");
             if (Arg("--size") is string sz && sz.Split('x') is [var sw, var sh] && double.TryParse(sw, out var wantW) && double.TryParse(sh, out var wantH))
             {
@@ -65,6 +77,7 @@ public partial class MainWindow : Window
                 UpdateLayout(); await Task.Delay(400);
             }
             await ScanAsync();
+            if (Has("--speed-run")) await RunSpeedAsync();   // documentation captures: a real speed test, then the picture
             if (Arg("--profile") != null) { usage = Enum.Parse<Usage>(Arg("--profile")!, true); SelectProfile(); Render(); }
             if (Arg("--fix-preview") is string fid && Arg("--fix-out") is string fout && Fixes.Create(fid) is Fix pf)
             {
@@ -103,10 +116,13 @@ public partial class MainWindow : Window
 
     void BuildViewPanel()
     {
-        viewScan = Seg("view", !solutions && !autoView, () => { solutions = false; autoView = false; ApplyLanguage(); Render(); });
-        viewSol = Seg("view", solutions, () => { solutions = true; autoView = false; ApplyLanguage(); Render(); });
-        viewAuto = Seg("view", autoView, () => { solutions = false; autoView = true; ApplyLanguage(); Render(); });
-        ViewPanel.Children.Add(viewScan); ViewPanel.Children.Add(viewSol); ViewPanel.Children.Add(viewAuto);
+        void Go(bool sol, bool auto, bool speed, bool set) { solutions = sol; autoView = auto; speedView = speed; settingsView = set; ApplyLanguage(); Render(); }
+        viewScan = Seg("view", !solutions && !autoView && !speedView && !settingsView, () => Go(false, false, false, false));
+        viewSol = Seg("view", solutions, () => Go(true, false, false, false));
+        viewAuto = Seg("view", autoView, () => Go(false, true, false, false));
+        viewSpeed = Seg("view", speedView, () => Go(false, false, true, false));
+        viewSettings = Seg("view", settingsView, () => Go(false, false, false, true));
+        ViewPanel.Children.Add(viewScan); ViewPanel.Children.Add(viewSol); ViewPanel.Children.Add(viewAuto); ViewPanel.Children.Add(viewSpeed); ViewPanel.Children.Add(viewSettings);
     }
 
     void BuildProfilePanel()
@@ -143,6 +159,8 @@ public partial class MainWindow : Window
         if (viewScan != null) viewScan.Content = Loc.T("a.ui.tab_scan");
         if (viewSol != null) viewSol.Content = Loc.T("a.ui.tab_adv");
         if (viewAuto != null) viewAuto.Content = AutoTabContent();
+        if (viewSpeed != null) viewSpeed.Content = Loc.T("ui.speedtest");
+        if (viewSettings != null) viewSettings.Content = Loc.T("ui.settings");
         ProfileLabel.Text = Loc.T("a.ui.profile");
         foreach (var (u, rb) in profileButtons) rb.Content = Loc.T(Advisor.ProfileKey(u));
         ProfileBar.Visibility = solutions ? Visibility.Visible : Visibility.Collapsed;
@@ -155,6 +173,7 @@ public partial class MainWindow : Window
 
     async Task ScanAsync()
     {
+        if (license == LicenseState.Locked) return;
         ScanBtn.IsEnabled = false; SaveBtn.IsEnabled = false; CopyBtn.IsEnabled = false;
         ProgressPanel.Visibility = Visibility.Visible; Progress.Value = 0;
         var prog = new Progress<(int i, int n, string label)>(p =>
@@ -252,8 +271,11 @@ public partial class MainWindow : Window
     {
         ResultsPanel.Children.Clear();
         Ring.SetScore(results.Count > 0 ? Scanner.Score(results) : null);
+        if (license == LicenseState.Locked && !settingsView) { ResultsPanel.Children.Add(PaywallCard()); return; }
         if (solutions) { RenderSolutions(); return; }
         if (autoView) { RenderAuto(); return; }
+        if (speedView) { RenderSpeed(); return; }
+        if (settingsView) { RenderSettings(); return; }
         ResultsPanel.Children.Add(Hero());
         RenderDiagnostic();
     }
@@ -425,9 +447,10 @@ public partial class MainWindow : Window
             ResultsPanel.Children.Add(Card(g));
         }
 
-        foreach (var (kind, key) in new[] { (SugKind.Quick, "a.sec.quick"), (SugKind.Settings, "a.sec.settings"), (SugKind.Upgrade, "a.sec.upgrade") })
+        var bestUp = AddBestInvestment(all);
+        foreach (var (kind, key) in new[] { (SugKind.Quick, "a.sec.quick"), (SugKind.Settings, "a.sec.settings"), (SugKind.Upgrade, bestUp != null ? "a.sec.other" : "a.sec.upgrade") })
         {
-            var group = all.Where(s => s.Kind == kind).ToList();
+            var group = all.Where(s => s.Kind == kind && s != bestUp).ToList();
             if (group.Count == 0) continue;
             ResultsPanel.Children.Add(Text(Loc.T(key), 16, FontWeights.SemiBold, "Ink", new Thickness(2, 6, 0, 8)));
             foreach (var s in group) ResultsPanel.Children.Add(SuggestionCard(s));

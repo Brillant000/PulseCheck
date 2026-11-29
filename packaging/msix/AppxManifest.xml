@@ -15,7 +15,8 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
-  IgnorableNamespaces="uap rescap uap5">
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap rescap uap5 desktop">
 
   <Identity Name="PulseCheck.Test" Publisher="CN=PulseCheck Test" Version="1.4.0.0" ProcessorArchitecture="x64" />
 
@@ -40,7 +41,7 @@
     <Application Id="PulseCheck" Executable="PulseCheck.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="PulseCheck"
-        Description="Free PC and network health check, built for new computers."
+        Description="Free PC and network health check, with advice tailored to your usage."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
@@ -54,6 +55,10 @@
             <uap5:ExecutionAlias Alias="pulsecheck.exe" />
           </uap5:AppExecutionAlias>
         </uap5:Extension>
+        <!-- The PulseCheck line of Task Manager, Startup tab. Off until the user turns it on in the app settings. -->
+        <desktop:Extension Category="windows.startupTask" Executable="PulseCheck.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="PulseCheckStartup" Enabled="false" DisplayName="PulseCheck" />
+        </desktop:Extension>
       </Extensions>
     </Application>
   </Applications>

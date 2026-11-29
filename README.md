@@ -1,6 +1,6 @@
 # PulseCheck
 
-**Free, open-source PC and network health check for Windows, built for brand-new computers.**
+**Free, open-source PC and network health check for Windows: a complete check-up with advice tailored to how you use your PC.**
 Run it the day you unbox a PC, before the return window closes, or any time something feels slow or the connection drops.
 
 **[Website and download](https://brillant000.github.io/PulseCheck/)** · [Latest release](https://github.com/Brillant000/PulseCheck/releases/latest) · [Privacy](https://brillant000.github.io/PulseCheck/privacy.html)
@@ -51,6 +51,11 @@ Every finding comes with a plain-language fix. You also get a health score out o
 
 English, Français, Español and Deutsch. Light and dark themes follow Windows.
 
+## Speedtest, Solutions and Settings
+
+- **Speedtest:** latency, jitter, download and upload speed, and what your connection allows. It exchanges random test data with Cloudflare's servers (speed.cloudflare.com) only when you start it.
+- **Solutions:** the best component to upgrade first for your usage (gaming, video/3D/photo, work, development) and why, with your four main parts compared.
+- **Settings:** launch at Windows startup (listed in Task Manager > Startup), always run as administrator, Desktop icon, theme.
 ## Automatic check
 
 PulseCheck can check your PC by itself, in the background, without opening a window: after each startup, once a day or once a week. Each check is read-only, saves an HTML report in `Documents\PulseCheck\Rapports` and shows a notification with the score. It is offered at first launch, off until you turn it on, needs no administrator rights, and can be turned off from the same card. The checks follow PulseCheck's fixed diagnostic rules; nothing is sent anywhere.

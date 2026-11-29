@@ -28,13 +28,28 @@ public partial class MainWindow
             File.WriteAllText(IntroMarker, DateTime.Now.ToString("s"));
         }
         catch { return; }
-        await ChooseAuto();
+        await ChooseAuto(first: true);
     }
 
-    async Task ChooseAuto()
+    /// <summary>Opened by Windows at sign-in with "launch at startup" on: also run the automatic check, when it is due.</summary>
+    async void BackgroundCheckAtLogon()
     {
-        var pick = AutoSetupWindow.Ask(this, AutoOn ? autoFreq : null);
-        if (pick is not { } f) return;
+        try
+        {
+            var f = AppSettings.Current.AutoFreq;
+            if (f is AutoFreq.Startup or AutoFreq.Daily) await AutoCheck.RunAsync(f == AutoFreq.Daily, notify: true);
+        }
+        catch (Exception e) { CrashLog.Write(e, "logon check"); }
+    }
+
+    async Task ChooseAuto(bool first = false)
+    {
+        var res = AutoSetupWindow.Ask(this, AutoOn ? autoFreq : null, first);
+        if (first && res.Desktop)
+        {
+            DesktopShortcut.Set(true);
+        }
+        if (res.Freq is not { } f) { if (first) Render(); return; }
         var err = await Task.Run(() => AutoSchedule.Install(f));
         if (err != null)
         {

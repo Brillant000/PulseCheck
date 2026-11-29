@@ -43,6 +43,16 @@ public class AutoCheckTests : IDisposable
     }
 
     [Fact]
+    public void Recent_lists_the_newest_reports_first()
+    {
+        for (int i = 0; i < 8; i++) Report(new DateTime(2026, 11, 1 + i, 9, 0, 0), 70 + i);
+        var r = AutoCheck.Recent(5);
+        Assert.Equal(5, r.Count);
+        Assert.Equal(77, r[0].Score);
+        Assert.Equal(73, r[4].Score);
+    }
+
+    [Fact]
     public void Only_the_20_newest_reports_are_kept()
     {
         var start = new DateTime(2026, 1, 1, 10, 0, 0);
@@ -57,33 +67,9 @@ public class AutoCheckTests : IDisposable
     }
 
     [Fact]
-    public void The_startup_task_waits_3_minutes_after_sign_in_runs_once_a_day_and_does_not_stop_on_battery()
-    {
-        var x = XDocument.Parse(AutoSchedule.BuildXml(false, @"C:\Apps\Pulse & Check\PulseCheck.exe", @"PC\brian"));
-        XNamespace n = "http://schemas.microsoft.com/windows/2004/02/mit/task";
-        Assert.Equal("PT3M", (string?)x.Descendants(n + "LogonTrigger").Single().Element(n + "Delay"));
-        Assert.Equal(@"PC\brian", (string?)x.Descendants(n + "LogonTrigger").Single().Element(n + "UserId"));
-        Assert.Equal("LeastPrivilege", (string?)x.Descendants(n + "RunLevel").Single());
-        Assert.Equal("false", (string?)x.Descendants(n + "DisallowStartIfOnBatteries").Single());
-        Assert.Equal("false", (string?)x.Descendants(n + "StopIfGoingOnBatteries").Single());
-        Assert.Equal("false", (string?)x.Descendants(n + "StartWhenAvailable").Single());
-        Assert.Equal(@"C:\Apps\Pulse & Check\PulseCheck.exe", (string?)x.Descendants(n + "Command").Single());
-        Assert.Equal("--auto-check --daily", (string?)x.Descendants(n + "Arguments").Single());
-    }
-
-    [Fact]
-    public void The_every_startup_task_has_no_daily_limit()
-    {
-        var x = XDocument.Parse(AutoSchedule.BuildXml(false, @"C:\PulseCheck.exe", @"PC\brian", daily: false));
-        XNamespace n = "http://schemas.microsoft.com/windows/2004/02/mit/task";
-        Assert.Equal("--auto-check", (string?)x.Descendants(n + "Arguments").Single());
-        Assert.Equal("PT3M", (string?)x.Descendants(n + "Delay").Single());
-    }
-
-    [Fact]
     public void The_weekly_task_runs_every_sunday_at_18h_and_catches_up_when_the_PC_was_off()
     {
-        var x = XDocument.Parse(AutoSchedule.BuildXml(true, @"C:\PulseCheck.exe", @"PC\brian"));
+        var x = XDocument.Parse(AutoSchedule.BuildWeeklyXml(@"C:\Apps\Pulse & Check\PulseCheck.exe", @"PC\brian"));
         XNamespace n = "http://schemas.microsoft.com/windows/2004/02/mit/task";
         var start = DateTime.Parse((string)x.Descendants(n + "StartBoundary").Single()!);
         Assert.Equal(DayOfWeek.Sunday, start.DayOfWeek);
@@ -91,20 +77,23 @@ public class AutoCheckTests : IDisposable
         Assert.Single(x.Descendants(n + "Sunday"));
         Assert.Equal("1", (string?)x.Descendants(n + "WeeksInterval").Single());
         Assert.Equal("true", (string?)x.Descendants(n + "StartWhenAvailable").Single());
-        Assert.Equal("--auto-check", (string?)x.Descendants(n + "Arguments").Single());     // every week, even if checked today
+        Assert.Equal("false", (string?)x.Descendants(n + "DisallowStartIfOnBatteries").Single());
+        Assert.Equal("LeastPrivilege", (string?)x.Descendants(n + "RunLevel").Single());
+        Assert.Equal(@"C:\Apps\Pulse & Check\PulseCheck.exe", (string?)x.Descendants(n + "Command").Single());
+        Assert.Equal("--auto-check", (string?)x.Descendants(n + "Arguments").Single());
     }
 
-    [Theory] [InlineData(false)] [InlineData(true)]
-    public void Windows_Task_Scheduler_accepts_both_task_definitions_without_registering_anything(bool weekly)
+    [Fact]
+    public void Windows_Task_Scheduler_accepts_the_weekly_task_definition_without_registering_anything()
     {
         var t = Type.GetTypeFromProgID("Schedule.Service");
         if (t == null) return;                                         // not Windows: nothing to validate
         dynamic svc = Activator.CreateInstance(t)!;
         svc.Connect();
         dynamic def = svc.NewTask(0);
-        def.XmlText = AutoSchedule.BuildXml(weekly, @"C:\PulseCheck.exe", System.Security.Principal.WindowsIdentity.GetCurrent().Name);
-        Assert.Equal(weekly ? 1 : 1, (int)def.Triggers.Count);          // parsed: one trigger
-        Assert.Equal("--auto-check" + (weekly ? "" : " --daily"), (string)def.Actions[1].Arguments);
+        def.XmlText = AutoSchedule.BuildWeeklyXml(@"C:\PulseCheck.exe", System.Security.Principal.WindowsIdentity.GetCurrent().Name);
+        Assert.Equal(1, (int)def.Triggers.Count);                       // parsed: one trigger
+        Assert.Equal("--auto-check", (string)def.Actions[1].Arguments);
     }
 
     [Fact]
@@ -118,7 +107,7 @@ public class AutoCheckTests : IDisposable
     }
 
     [Fact]
-    public void The_Store_manifest_declares_the_pulsecheck_exe_alias()
+    public void The_Store_manifest_declares_the_pulsecheck_exe_alias_and_the_startup_task()
     {
         var root = AppContext.BaseDirectory;
         while (root != null && !File.Exists(Path.Combine(root, "packaging", "msix", "AppxManifest.xml"))) root = Path.GetDirectoryName(root);
@@ -126,15 +115,26 @@ public class AutoCheckTests : IDisposable
         var m = File.ReadAllText(Path.Combine(root!, "packaging", "msix", "AppxManifest.xml"));
         Assert.Contains("windows.appExecutionAlias", m);
         Assert.Contains("Alias=\"pulsecheck.exe\"", m);
+        Assert.Contains("windows.startupTask", m);
+        Assert.Contains("TaskId=\"" + StartupEntry.TaskId + "\"", m);
+        Assert.Contains("Enabled=\"false\"", m);                         // off until the user turns it on
     }
 
     [Theory] [InlineData("en")] [InlineData("fr")] [InlineData("es")] [InlineData("de")]
-    public void Every_automatic_check_text_is_translated_with_the_same_placeholders(string code)
+    public void Every_automatic_check_and_settings_text_is_translated_with_the_same_placeholders(string code)
     {
         string[] keys = { "ac.title", "ac.new", "ac.on", "ac.desc", "ac.enable", "ac.disable", "ac.off", "ac.none", "ac.last", "ac.open",
                           "ac.folder", "ac.confirm_title", "ac.confirm_body", "ac.failed", "ac.notif_title", "ac.notif_ok", "ac.notif_bad",
                           "ac.setup_intro", "ac.freq_title", "ac.f_startup", "ac.f_startup_d", "ac.f_daily", "ac.f_daily_d", "ac.f_weekly", "ac.f_weekly_d",
-                          "ac.rec", "ac.setup_yes", "ac.setup_save", "ac.setup_later", "ac.change", "ac.freq_now", "ac.tab", "ac.recent" };
+                          "ac.rec", "ac.setup_yes", "ac.setup_save", "ac.setup_later", "ac.change", "ac.freq_now", "ac.tab", "ac.recent", "ac.desktop_opt",
+                          "ui.settings", "st.title", "st.startup.title", "st.startup.desc", "st.admin.title", "st.admin.desc",
+                          "st.desktop.title", "st.desktop.desc", "st.theme.title", "st.theme.desc", "st.failed", "st.disabled_user",
+                          "a.best.title", "a.best.sub", "a.best.none", "a.cmp.heading", "a.cmp.t_gpu", "a.cmp.t_cpu", "a.cmp.t_ram", "a.cmp.t_storage",
+                          "a.cmp.gpu", "a.cmp.cpu", "a.cmp.ram", "a.cmp.storage", "a.cmp.ok", "a.cmp.weak", "a.cmp.first", "a.sec.other",
+                          "lic.title", "lic.start_title", "lic.locked_title", "lic.desc", "lic.btn_start", "lic.btn_store", "lic.btn_manage",
+                          "lic.status_trial", "lic.status_sub", "lic.status_locked", "lic.status_unknown", "lic.err",
+                          "ui.speedtest", "sp.title", "sp.start", "sp.cancel", "sp.again", "sp.phase_ping", "sp.phase_down", "sp.phase_up", "sp.done", "sp.ping", "sp.jitter",
+                          "sp.down", "sp.up", "sp.server", "sp.uses", "sp.use_hd", "sp.use_4k", "sp.use_call", "sp.use_game", "sp.history", "sp.privacy", "sp.err", "sp.cancelled" };
         foreach (var k in keys)
         {
             Loc.Set("en"); var en = Loc.T(k);
@@ -142,7 +142,7 @@ public class AutoCheckTests : IDisposable
             Assert.NotEqual(k, s);
             var ph = (string x) => Regex.Matches(x, @"\{\d\}").Select(m => m.Value).OrderBy(v => v).ToArray();
             Assert.Equal(ph(en), ph(s));
-            if (code != "en" && k != "ac.notif_title") Assert.NotEqual(en, s);
+            if (code != "en" && k != "ac.notif_title" && k != "ac.desktop_opt" && k != "ui.speedtest" && k != "sp.ping" && k != "sp.jitter" && k != "sp.down" && k != "sp.up" && k != "sp.use_hd" && k != "sp.use_4k" && k != "sp.phase_down" && k != "sp.phase_up" && k != "a.cmp.cpu") Assert.NotEqual(en, s);
         }
         Loc.Set("en");
     }

@@ -61,6 +61,25 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="track" Width="46" Height="26" CornerRadius="13" Background="{DynamicResource Line}" BorderBrush="Transparent" BorderThickness="2">
+                            <Ellipse x:Name="thumb" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="thumb" Property="Margin" Value="0,0,2,0"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>        <Style x:Key="Seg" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -133,17 +152,17 @@
             </WrapPanel>
         </DockPanel>
 
-        <DockPanel Grid.Row="2" Margin="0,2,0,12" LastChildFill="False">
-            <Border DockPanel.Dock="Left" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="3" Margin="0,0,16,0">
+        <WrapPanel Grid.Row="2" Margin="0,2,0,6">
+            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="3" Margin="0,0,16,6">
                 <StackPanel x:Name="ViewPanel" Orientation="Horizontal"/>
             </Border>
-            <StackPanel x:Name="ProfileBar" DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+            <StackPanel x:Name="ProfileBar" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
                 <TextBlock x:Name="ProfileLabel" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,0,10,0"/>
                 <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="3">
                     <StackPanel x:Name="ProfilePanel" Orientation="Horizontal"/>
                 </Border>
             </StackPanel>
-        </DockPanel>
+        </WrapPanel>
 
         <StackPanel Grid.Row="3" x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,2,0,10">
             <ProgressBar x:Name="Progress" Height="6" Foreground="{DynamicResource Accent}" Background="{DynamicResource Soft}" BorderThickness="0"/>

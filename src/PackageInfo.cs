@@ -35,6 +35,22 @@ internal static class PackageInfo
         }
     }
 
+    /// <summary>The package family name (for example "BBTraining.PulseCheck_xxxxxxxx"), or null outside a package.</summary>
+    public static string? FamilyName
+    {
+        get
+        {
+            if (!IsPackaged) return null;
+            try
+            {
+                int len = 0; GetCurrentPackageFamilyName(ref len, null);
+                var sb = new StringBuilder(len);
+                return len > 0 && GetCurrentPackageFamilyName(ref len, sb) == 0 ? sb.ToString() : null;
+            }
+            catch { return null; }
+        }
+    }
+
     /// <summary>Fixes that write existing registry values: they cannot take effect from inside a package.</summary>
     public static readonly IReadOnlySet<string> RegistryFixes =
         new HashSet<string> { "game_capture", "game_mode", "proxy", "startup" };
