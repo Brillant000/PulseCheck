@@ -18,6 +18,32 @@ internal static class Native
         public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct SHQUERYRBINFO { public uint cbSize; public long i64Size; public long i64NumItems; }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    static extern int SHQueryRecycleBin(string? rootPath, ref SHQUERYRBINFO info);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    static extern int SHEmptyRecycleBin(IntPtr hwnd, string? rootPath, uint flags);
+
+    public static CleanScan RecycleBinSize()
+    {
+        try
+        {
+            var i = new SHQUERYRBINFO { cbSize = (uint)Marshal.SizeOf<SHQUERYRBINFO>() };
+            return SHQueryRecycleBin(null, ref i) == 0 ? new CleanScan(i.i64Size, (int)Math.Min(int.MaxValue, i.i64NumItems)) : default;
+        }
+        catch { return default; }
+    }
+
+    /// <summary>Empties the Recycle Bin of every drive, without Windows' own confirmation, progress window or sound (PulseCheck asks first).</summary>
+    public static bool EmptyRecycleBin()
+    {
+        try { return SHEmptyRecycleBin(IntPtr.Zero, null, 0x1 | 0x2 | 0x4) == 0; }
+        catch { return false; }
+    }
+
     [DllImport("user32.dll", CharSet = CharSet.Ansi)]
     public static extern bool EnumDisplaySettings(string? deviceName, int modeNum, ref DEVMODE devMode);
 

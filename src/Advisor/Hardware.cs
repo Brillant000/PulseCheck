@@ -26,6 +26,8 @@ public sealed class HardwareInfo
     public int ScreenW, ScreenH, ScreenHz, ScreenMaxHz;
     public bool IsLaptop, HasSsd, HasHdd;
     public double SysFreePct = 100, SysFreeGB;
+    /// <summary>The other fixed drive with the most free space (letter such as "D:" and GB); empty when there is none with room.</summary>
+    public string OtherDrive = ""; public double OtherFreeGB;
     public string PowerPlan = "";
     public bool GameDvrOn, GameModeOff;
     public int StartupCount;
@@ -122,6 +124,25 @@ public static class HardwareProbe
 
     static string S(ManagementBaseObject? o, string p) => (Wmi.G<string>(o, p) ?? "").Trim();
 
+    /// <summary>
+    /// Windows often reports an internal socket code ("U3E1") instead of the socket name. The name is deduced from the processor model
+    /// (desktop Intel Core and Ryzen); null when it cannot be told.
+    /// </summary>
+    public static string? InferSocket(string cpuName)
+    {
+        if (Regex.IsMatch(cpuName, @"Core\s*\(?TM\)?\s*Ultra\s*[3579]\s*2\d\d", RegexOptions.IgnoreCase)) return "LGA1851";
+        var m = Regex.Match(cpuName, @"\bi[3579]-(\d{4,5})", RegexOptions.IgnoreCase);
+        if (m.Success)
+        {
+            string d = m.Groups[1].Value;
+            int gen = d.Length == 5 ? int.Parse(d[..2]) : int.Parse(d[..1]);
+            return gen switch { >= 6 and <= 9 => "LGA1151", 10 or 11 => "LGA1200", >= 12 and <= 14 => "LGA1700", _ => null };
+        }
+        var r = Regex.Match(cpuName, @"Ryzen\s+[3579]\s+(\d)\d{3}", RegexOptions.IgnoreCase);
+        if (r.Success) return int.Parse(r.Groups[1].Value) >= 7 ? "AM5" : "AM4";
+        return null;
+    }
+
     public static HardwareInfo Read()
     {
         var h = new HardwareInfo();
@@ -133,7 +154,7 @@ public static class HardwareProbe
             h.CpuName = S(cpu, "Name"); h.Cores = Wmi.G<int>(cpu, "NumberOfCores"); h.Threads = Wmi.G<int>(cpu, "NumberOfLogicalProcessors");
             var sock = S(cpu, "SocketDesignation");
             var sm = Regex.Match(sock, @"AM[45]|LGA\s?\d{4}", RegexOptions.IgnoreCase);
-            h.Socket = sm.Success ? sm.Value.Replace(" ", "").ToUpperInvariant() : sock;
+            h.Socket = sm.Success ? sm.Value.Replace(" ", "").ToUpperInvariant() : InferSocket(h.CpuName) ?? sock;
             h.CpuTier = GpuDb.CpuTier(h.CpuName);
             var bb = Wmi.Q("SELECT Manufacturer,Product FROM Win32_BaseBoard").FirstOrDefault();
             h.Board = $"{S(bb, "Manufacturer")} {S(bb, "Product")}".Trim();
@@ -217,6 +238,10 @@ public static class HardwareProbe
             var ld = Wmi.Q($"SELECT FreeSpace,Size FROM Win32_LogicalDisk WHERE DeviceID='{drive}'").FirstOrDefault();
             double size = Wmi.G<double>(ld, "Size"), free = Wmi.G<double>(ld, "FreeSpace");
             if (size > 0) { h.SysFreePct = Math.Round(100 * free / size); h.SysFreeGB = Math.Round(free / 1073741824d); }
+            var best = Wmi.Q($"SELECT DeviceID,FreeSpace FROM Win32_LogicalDisk WHERE DriveType=3 AND DeviceID<>'{drive}'")
+                .Select(d => (id: S(d, "DeviceID"), gb: Math.Round(Wmi.G<double>(d, "FreeSpace") / 1073741824d)))
+                .OrderByDescending(d => d.gb).FirstOrDefault();
+            if (best.gb >= 100) { h.OtherDrive = best.id; h.OtherFreeGB = best.gb; }
         }
         catch { }
 

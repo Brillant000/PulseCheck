@@ -80,7 +80,35 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>        <Style x:Key="Seg" TargetType="RadioButton">
+        </Style>        <Style x:Key="Nav" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" CornerRadius="8" Padding="0,9,10,9" Background="Transparent">
+                            <Grid>
+                                <Border x:Name="bar" Width="3" Height="18" CornerRadius="2" Background="{DynamicResource Accent}" HorizontalAlignment="Left" Visibility="Hidden"/>
+                                <ContentPresenter Margin="14,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Soft}"/>
+                                <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="bd" Property="BorderThickness" Value="1"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Seg" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -114,8 +142,12 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <Grid Grid.Row="0">
+        <Grid Grid.Row="0" Grid.ColumnSpan="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -135,11 +167,9 @@
             </StackPanel>
         </Grid>
 
-        <DockPanel Grid.Row="1" Margin="0,20,0,6" LastChildFill="False">
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,20,0,6" LastChildFill="False">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
-                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="3" Margin="0,0,8,0">
-                    <StackPanel x:Name="LangPanel" Orientation="Horizontal"/>
-                </Border>
+                <Button x:Name="LangBtn" Style="{StaticResource Btn}" Padding="12,9" Margin="0,0,8,0" Click="Lang_Click"/>
                 <Button x:Name="ThemeBtn" Style="{StaticResource Btn}" Padding="12,9" Margin="0" Content="◐" Click="Theme_Click"/>
             </StackPanel>
             <WrapPanel>
@@ -152,10 +182,12 @@
             </WrapPanel>
         </DockPanel>
 
-        <WrapPanel Grid.Row="2" Margin="0,2,0,6">
-            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="3" Margin="0,0,16,6">
-                <StackPanel x:Name="ViewPanel" Orientation="Horizontal"/>
-            </Border>
+        <Border Grid.Row="2" Grid.RowSpan="3" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,18,0" Width="178"
+                Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="6">
+            <StackPanel x:Name="ViewPanel" Orientation="Vertical"/>
+        </Border>
+
+        <WrapPanel Grid.Row="2" Grid.Column="1" Margin="0,2,0,6">
             <StackPanel x:Name="ProfileBar" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
                 <TextBlock x:Name="ProfileLabel" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="0,0,10,0"/>
                 <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9" Padding="3">
@@ -164,16 +196,16 @@
             </StackPanel>
         </WrapPanel>
 
-        <StackPanel Grid.Row="3" x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,2,0,10">
+        <StackPanel Grid.Row="3" Grid.Column="1" x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,2,0,10">
             <ProgressBar x:Name="Progress" Height="6" Foreground="{DynamicResource Accent}" Background="{DynamicResource Soft}" BorderThickness="0"/>
             <TextBlock x:Name="ProgressText" Margin="0,6,0,0" Foreground="{DynamicResource Muted}" FontSize="12.5"/>
         </StackPanel>
 
-        <ScrollViewer x:Name="Scroller" Grid.Row="4" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="Scroller" Grid.Row="4" Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="ResultsPanel" Margin="0,0,8,0"/>
         </ScrollViewer>
 
-        <TextBlock Grid.Row="5" x:Name="PrivacyText" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
+        <TextBlock Grid.Row="5" Grid.ColumnSpan="2" x:Name="PrivacyText" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
       </Grid>
     </Grid>
 </Window>

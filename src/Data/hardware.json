@@ -25,8 +25,9 @@
   "sockets": {
     "AM4": { "tier": 7, "examples": ["Ryzen 7 5700X3D", "Ryzen 7 5800X3D", "Ryzen 5 5600"] },
     "AM5": { "tier": 9, "examples": ["Ryzen 7 9800X3D", "Ryzen 7 7800X3D", "Ryzen 5 9600X"] },
+    "LGA1200": { "tier": 5, "examples": ["Core i7-11700K", "Core i9-11900K"] },
     "LGA1700": { "tier": 8, "examples": ["Core i5-14600K", "Core i7-14700K"] },
     "LGA1851": { "tier": 8, "examples": ["Core Ultra 7 265K", "Core Ultra 5 245K"] }
   },
-  "platform": { "examples": ["AMD AM5 (Ryzen 7 7800X3D or 9700X) with DDR5", "Intel LGA1851 (Core Ultra 5 245K) with DDR5"] }
+  "platform": { "examples": ["AMD AM5 + DDR5 (Ryzen 7 7800X3D, Ryzen 7 9700X)", "Intel LGA1851 + DDR5 (Core Ultra 5 245K)"] }
 }

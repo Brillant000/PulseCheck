@@ -1,6 +1,6 @@
 {
   "a.p.advisor": "Hardware wird analysiert…",
-  "a.ui.tab_scan": "Diagnose", "a.ui.tab_adv": "Lösungen",
+  "a.ui.tab_scan": "Diagnose", "a.ui.tab_adv": "Verbesserungen",
   "a.ui.profile": "Ich nutze diesen PC hauptsächlich für",
   "a.ui.hint": "Die Lösungen sind auf Ihre erkannte Hardware und den gewählten Einsatz zugeschnitten. Es sind Vorschläge. Es wird nichts geändert, bis Sie auf Beheben klicken und bestätigen.",
   "a.ui.none": "Ihr PC passt gut zu diesem Einsatz. Nichts zu ändern.",
@@ -51,6 +51,8 @@
   "a.b.powerplan2": "Er begrenzt die Prozessorgeschwindigkeit, alles wirkt langsamer",
   "a.b.storage1": "Nur {0} % des Systemlaufwerks sind frei ({1} GB)",
   "a.b.storage2": "Windows und Spiele werden langsamer, wenn das Laufwerk fast voll ist",
+  "a.b.storage3": "Ihr Laufwerk {0} hat {1} GB frei: Platz ist vorhanden, nur nicht auf dem Systemlaufwerk",
+  "a.x.storage_move": "Verschieben Sie Spiele, Videos und große Dateien nach {0} (Einstellungen > Apps > Installierte Apps > Verschieben) und führen Sie die Speicheroptimierung für temporäre Dateien aus.",
   "a.b.restart1": "Ihr PC läuft seit {0} Tagen",
   "a.b.restart2": "Ein Neustart gibt Speicher frei und schließt ausstehende Updates ab",
   "a.b.preset1": "Ihre Grafikkarte ist {0}, Klasse {1} von 10",

@@ -70,15 +70,19 @@ public class LicensingTests : IDisposable
         => Assert.Equal(expected, Licensing.FromStore(hasSubscription));
 
     [Fact]
-    public void A_locked_install_does_not_run_the_background_check()
+    public void Only_the_Improvements_and_Speedtest_tabs_depend_on_the_licence()
     {
-        var s = AppSettings.Current; s.TrialStartUtc = now.AddDays(-40); s.Save();
-        var dir = Path.Combine(tmp, "reports"); var old = AutoCheck.Dir; AutoCheck.Dir = dir;
-        try
-        {
-            Assert.Null(AutoCheck.RunAsync(daily: false, notify: false).GetAwaiter().GetResult());
-            Assert.False(Directory.Exists(dir));                       // no scan, no report
-        }
-        finally { AutoCheck.Dir = old; }
+        // the licence only ever lists what is locked in MainWindow.PremiumLocked: the free parts never read it
+        var src = File.ReadAllText(Path.Combine(FindRoot(), "src", "MainWindow.xaml.cs"));
+        Assert.Contains("PremiumLocked && (solutions || speedView)", src);
+        Assert.DoesNotContain("license == LicenseState.Locked", src);
+        Assert.DoesNotContain("Licensing.StateAsync", File.ReadAllText(Path.Combine(FindRoot(), "src", "AutoCheck.cs")));
+    }
+
+    static string FindRoot()
+    {
+        var d = AppContext.BaseDirectory;
+        while (d != null && !File.Exists(Path.Combine(d, "src", "MainWindow.xaml.cs"))) d = Path.GetDirectoryName(d);
+        return d!;
     }
 }

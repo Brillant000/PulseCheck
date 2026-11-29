@@ -1,6 +1,6 @@
 {
   "a.p.advisor": "Analysing your hardware…",
-  "a.ui.tab_scan": "Diagnostic", "a.ui.tab_adv": "Solutions",
+  "a.ui.tab_scan": "Diagnostic", "a.ui.tab_adv": "Improvements",
   "a.ui.profile": "I mostly use this PC for",
   "a.ui.hint": "Solutions are tailored to your detected hardware and the usage you choose. They are suggestions. Nothing is changed unless you press Fix and confirm.",
   "a.ui.none": "Your PC is well matched to this usage. Nothing to change.",
@@ -51,6 +51,8 @@
   "a.b.powerplan2": "It limits processor speed, so everything feels slower",
   "a.b.storage1": "Only {0} % of your system drive is free ({1} GB)",
   "a.b.storage2": "Windows and games slow down when the drive is nearly full",
+  "a.b.storage3": "Your {0} drive has {1} GB free: the room exists, it is just not on the system drive",
+  "a.x.storage_move": "Move your games, videos and large files to {0} (Settings > Apps > Installed apps > Move), then run Storage Sense for temporary files.",
   "a.b.restart1": "Your PC has been on for {0} days",
   "a.b.restart2": "A restart clears memory leaks and finishes pending updates",
   "a.b.preset1": "Your graphics card is {0}, class {1} of 10",

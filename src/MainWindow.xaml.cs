@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         autoView = Arg("--view") == "auto";
         settingsView = Arg("--view") == "settings";
         speedView = Arg("--view") == "speed";
+        toolView = Arg("--view") is "clean" or "drivers" ? Arg("--view") : null;
         if (Has("--paywall-preview"))   // documentation only: shows the trial-ended screen without saving anything
         {
             Licensing.EnabledOverride = true; AppSettings.Current.TrialStartUtc = DateTime.UtcNow.AddDays(-40); license = LicenseState.Locked;
@@ -66,7 +67,7 @@ public partial class MainWindow : Window
             {
                 if (App.StartedAtLogon) { BackgroundCheckAtLogon(); return; }   // opened by Windows: no offer window
                 await RefreshLicense();
-                if (license != LicenseState.Locked) await OfferAutoOnFirstLaunch();
+                await OfferAutoOnFirstLaunch();
                 return;
             }
             SpeedBox.IsChecked = Has("--speed");
@@ -93,36 +94,41 @@ public partial class MainWindow : Window
     }
 
     // ------------------------------------------------------------------ chrome
-    void BuildLangPanel()
+    void BuildLangPanel() => LangBtn.Content = NavContent("", Loc.T("ui.language"));
+
+    /// <summary>The "Languages" button opens a small menu with the four languages, the current one ticked.</summary>
+    void Lang_Click(object sender, RoutedEventArgs e)
     {
+        var menu = new ContextMenu { PlacementTarget = LangBtn, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         foreach (var code in Loc.Codes)
         {
-            var rb = new RadioButton
-            {
-                Content = code.ToUpperInvariant(), Tag = code, GroupName = "lang", ToolTip = Loc.Names[code],
-                Style = (Style)FindResource("Seg"), IsChecked = code == Loc.Current,
-            };
-            rb.Checked += (s, _) => { Loc.Set((string)((RadioButton)s).Tag); ApplyLanguage(); Render(); };
-            LangPanel.Children.Add(rb);
+            var c = code;
+            var item = new MenuItem { Header = Loc.Names[c], IsCheckable = false, IsChecked = c == Loc.Current, FontSize = 13.5 };
+            item.Click += (_, _) => { Loc.Set(c); ApplyLanguage(); Render(); };
+            menu.Items.Add(item);
         }
+        menu.IsOpen = true;
     }
 
-    RadioButton Seg(string group, bool on, Action onChecked)
+    RadioButton Seg(string group, bool on, Action onChecked, string style = "Seg")
     {
-        var rb = new RadioButton { GroupName = group, Style = (Style)FindResource("Seg"), IsChecked = on };
+        var rb = new RadioButton { GroupName = group, Style = (Style)FindResource(style), IsChecked = on };
         rb.Checked += (_, _) => onChecked();
         return rb;
     }
 
     void BuildViewPanel()
     {
-        void Go(bool sol, bool auto, bool speed, bool set) { solutions = sol; autoView = auto; speedView = speed; settingsView = set; ApplyLanguage(); Render(); }
-        viewScan = Seg("view", !solutions && !autoView && !speedView && !settingsView, () => Go(false, false, false, false));
-        viewSol = Seg("view", solutions, () => Go(true, false, false, false));
-        viewAuto = Seg("view", autoView, () => Go(false, true, false, false));
-        viewSpeed = Seg("view", speedView, () => Go(false, false, true, false));
-        viewSettings = Seg("view", settingsView, () => Go(false, false, false, true));
-        ViewPanel.Children.Add(viewScan); ViewPanel.Children.Add(viewSol); ViewPanel.Children.Add(viewAuto); ViewPanel.Children.Add(viewSpeed); ViewPanel.Children.Add(viewSettings);
+        void Go(bool sol, bool auto, bool speed, bool set, string? tool = null) { solutions = sol; autoView = auto; speedView = speed; settingsView = set; toolView = tool; ApplyLanguage(); Render(); }
+        viewScan = Seg("view", !solutions && !autoView && !speedView && !settingsView && toolView == null, () => Go(false, false, false, false), "Nav");
+        viewSol = Seg("view", solutions, () => Go(true, false, false, false), "Nav");
+        viewAuto = Seg("view", autoView, () => Go(false, true, false, false), "Nav");
+        viewSpeed = Seg("view", speedView, () => Go(false, false, true, false), "Nav");
+        viewClean = Seg("view", toolView == "clean", () => Go(false, false, false, false, "clean"), "Nav");
+        viewDrivers = Seg("view", toolView == "drivers", () => Go(false, false, false, false, "drivers"), "Nav");
+        viewSettings = Seg("view", settingsView, () => Go(false, false, false, true), "Nav");
+        viewSettings.Margin = new Thickness(0, 16, 0, 0);
+        foreach (var v in new[] { viewScan, viewDrivers, viewAuto, viewSpeed, viewClean, viewSol, viewSettings }) ViewPanel.Children.Add(v);
     }
 
     void BuildProfilePanel()
@@ -156,11 +162,14 @@ public partial class MainWindow : Window
         AdminBtn.Content = Loc.T("ui.admin");
         ScoreLabel.Text = Loc.T("ui.score");
         ThemeBtn.ToolTip = Loc.T("ui.theme");
-        if (viewScan != null) viewScan.Content = Loc.T("a.ui.tab_scan");
-        if (viewSol != null) viewSol.Content = Loc.T("a.ui.tab_adv");
+        LangBtn.Content = NavContent("", Loc.T("ui.language"));
+        if (viewScan != null) viewScan.Content = NavContent("", Loc.T("a.ui.tab_scan"));
+        if (viewSol != null) viewSol.Content = NavContent("", Loc.T("a.ui.tab_adv"));
         if (viewAuto != null) viewAuto.Content = AutoTabContent();
-        if (viewSpeed != null) viewSpeed.Content = Loc.T("ui.speedtest");
-        if (viewSettings != null) viewSettings.Content = Loc.T("ui.settings");
+        if (viewSpeed != null) viewSpeed.Content = NavContent("", Loc.T("ui.speedtest"));
+        if (viewClean != null) viewClean.Content = NavContent("", Loc.T("ui.clean"));
+        if (viewDrivers != null) viewDrivers.Content = NavContent("", Loc.T("ui.drivers"));
+        if (viewSettings != null) viewSettings.Content = NavContent("", Loc.T("ui.settings"));
         ProfileLabel.Text = Loc.T("a.ui.profile");
         foreach (var (u, rb) in profileButtons) rb.Content = Loc.T(Advisor.ProfileKey(u));
         ProfileBar.Visibility = solutions ? Visibility.Visible : Visibility.Collapsed;
@@ -173,7 +182,6 @@ public partial class MainWindow : Window
 
     async Task ScanAsync()
     {
-        if (license == LicenseState.Locked) return;
         ScanBtn.IsEnabled = false; SaveBtn.IsEnabled = false; CopyBtn.IsEnabled = false;
         ProgressPanel.Visibility = Visibility.Visible; Progress.Value = 0;
         var prog = new Progress<(int i, int n, string label)>(p =>
@@ -198,9 +206,16 @@ public partial class MainWindow : Window
 
     void Save_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new SaveFileDialog { FileName = $"PulseCheck-{DateTime.Now:yyyyMMdd-HHmm}.html", Filter = "HTML (*.html)|*.html" };
+        var dlg = new SaveFileDialog { FileName = $"PulseCheck-{DateTime.Now:yyyyMMdd-HHmm}", Filter = "PDF (*.pdf)|*.pdf|HTML (*.html)|*.html", DefaultExt = ".pdf" };
         if (dlg.ShowDialog() != true) return;
-        File.WriteAllText(dlg.FileName, Report.Build(results, hw, usage), new UTF8Encoding(true));
+        try
+        {
+            if (string.Equals(Path.GetExtension(dlg.FileName), ".html", StringComparison.OrdinalIgnoreCase))
+                File.WriteAllText(dlg.FileName, Report.Build(results, PremiumLocked ? null : hw, usage), new UTF8Encoding(true));
+            else
+                File.WriteAllBytes(dlg.FileName, PdfReport.Build(results, PremiumLocked ? null : hw, usage));
+        }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "PulseCheck", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
         Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true });
     }
 
@@ -210,7 +225,7 @@ public partial class MainWindow : Window
         sb.AppendLine($"PulseCheck {Ver} — {Loc.T("ui.score")}: {Scanner.Score(results)}/100");
         foreach (var r in results.Where(r => r.Status is Status.Fail or Status.Warn).OrderBy(r => r.Status))
             sb.AppendLine($"[{Loc.T(r.Status == Status.Fail ? "s.fail" : "s.warn")}] {r.Name.Text}: {r.Detail.Text}" + (r.Fix != null ? $" -> {r.Fix.Text}" : ""));
-        if (hw != null)
+        if (hw != null && !PremiumLocked)
             foreach (var s in Advisor.Sorted(Advisor.Build(hw, usage)).Take(5))
                 sb.AppendLine($"* {s.Title.Text}: {s.Action.Text}");
         try { Clipboard.SetText(sb.ToString()); CopyBtn.Content = Loc.T("ui.copied"); await Task.Delay(1600); }
@@ -271,10 +286,12 @@ public partial class MainWindow : Window
     {
         ResultsPanel.Children.Clear();
         Ring.SetScore(results.Count > 0 ? Scanner.Score(results) : null);
-        if (license == LicenseState.Locked && !settingsView) { ResultsPanel.Children.Add(PaywallCard()); return; }
+        if (PremiumLocked && (solutions || speedView)) { ResultsPanel.Children.Add(PaywallCard()); return; }
         if (solutions) { RenderSolutions(); return; }
         if (autoView) { RenderAuto(); return; }
         if (speedView) { RenderSpeed(); return; }
+        if (toolView == "clean") { RenderClean(); return; }
+        if (toolView == "drivers") { RenderDrivers(); return; }
         if (settingsView) { RenderSettings(); return; }
         ResultsPanel.Children.Add(Hero());
         RenderDiagnostic();

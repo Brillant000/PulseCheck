@@ -13,9 +13,14 @@ public partial class MainWindow
     async Task RefreshLicense()
     {
         license = await Licensing.StateAsync();
-        ScanBtn.IsEnabled = license != LicenseState.Locked;
         Render();
     }
+
+    /// <summary>
+    /// Only the Improvements and Speedtest tabs are premium. The diagnostic, fixes, cleanup, drivers, automatic check,
+    /// reports and settings stay free, so a locked licence never hides anything but those two.
+    /// </summary>
+    bool PremiumLocked => license == LicenseState.Locked;
 
     UIElement PaywallCard()
     {

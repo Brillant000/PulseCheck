@@ -295,7 +295,14 @@ public sealed class Scanner
 
     // ------------------------------------------------------------------ NEW PC
     internal static readonly string[] Bloat =
-        { "McAfee", "Norton", "Avast", "WildTangent", "CandyCrush", "Candy Crush", "Booking", "ExpressVPN", "TikTok", "Disney", "Hulu" };
+        { "McAfee", "Norton", "Avast", "WildTangent", "CandyCrush", "Candy Crush", "Booking", "ExpressVPN" };
+
+    /// <summary>"Disney.37853FC22B2CE_2.1.0.0_x64__abc" becomes "Disney+": version, publisher id and package hash are dropped.</summary>
+    internal static string FriendlyPackage(string fullName)
+    {
+        string n = Regex.Replace(fullName.Split('_')[0], @"\.[0-9A-Fa-f]{10,}$", "");
+        return n.Equals("Disney", StringComparison.OrdinalIgnoreCase) ? "Disney+" : n;
+    }
 
     void NewPc()
     {
@@ -319,11 +326,11 @@ public sealed class Scanner
             }
         }
         // only real Store packages: the same list the Fix offers, so the warning and the fix always agree
-        foreach (var n in BloatFix.StoreBloatPackages()) found.Add(n.Split('_')[0]);
+        foreach (var n in BloatFix.StoreBloatPackages()) found.Add(FriendlyPackage(n));
         if (found.Count > 0) A(NewPc_, "n.bloat", Status.Warn, "d.bloat", new object[] { string.Join(", ", found.Take(6)) }, "f.bloat");
         else A(NewPc_, "n.bloat", Status.Ok, "d.nobloat");
 
-        var mem = Wmi.Q("SELECT Speed,ConfiguredClockSpeed FROM Win32_PhysicalMemory");
+        var mem = Wmi.Q("SELECT Speed,ConfiguredClockSpeed,SMBIOSMemoryType FROM Win32_PhysicalMemory");
         if (mem.Count > 0)
         {
             int slots = Wmi.G<int>(Wmi.Q("SELECT MemoryDevices FROM Win32_PhysicalMemoryArray").FirstOrDefault(), "MemoryDevices");
@@ -333,7 +340,13 @@ public sealed class Scanner
             uint cfg = mem.Min(m => Wmi.G<uint>(m, "ConfiguredClockSpeed")), spd = mem.Max(m => Wmi.G<uint>(m, "Speed"));
             if (cfg > 0 && spd > 0)
             {
+                int type = mem.Select(m => Wmi.G<int>(m, "SMBIOSMemoryType")).DefaultIfEmpty(0).Max();
+                bool desktop = Wmi.Q("SELECT BatteryStatus FROM Win32_Battery").Count == 0;
+                // the module reports its own speed, which is often the base one: DDR4 up to 2666 and DDR5 up to 4800 are the standard
+                // speeds, so a module running there has most probably never had its XMP/EXPO profile switched on
+                bool baseSpeed = desktop && ((type == 26 && cfg <= 2666) || (type == 34 && cfg <= 4800));
                 if (cfg < spd) A(NewPc_, "n.xmp", Status.Warn, "d.xmp", new object[] { cfg, spd }, "f.xmp");
+                else if (baseSpeed) A(NewPc_, "n.xmp", Status.Warn, "d.xmpbase", new object[] { cfg }, "f.xmp");
                 else A(NewPc_, "n.xmp", Status.Ok, "d.xmpok", new object[] { cfg });
             }
         }

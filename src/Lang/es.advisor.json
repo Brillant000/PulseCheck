@@ -1,6 +1,6 @@
 {
   "a.p.advisor": "Analizando tu hardware…",
-  "a.ui.tab_scan": "Diagnóstico", "a.ui.tab_adv": "Soluciones",
+  "a.ui.tab_scan": "Diagnóstico", "a.ui.tab_adv": "Mejoras",
   "a.ui.profile": "Uso este PC sobre todo para",
   "a.ui.hint": "Las soluciones se adaptan al hardware detectado y al uso que elijas. Son sugerencias. No se cambia nada hasta que pulses Corregir y confirmes.",
   "a.ui.none": "Tu PC está bien adaptado a este uso. Nada que cambiar.",
@@ -51,6 +51,8 @@
   "a.b.powerplan2": "Limita la velocidad del procesador, así que todo parece más lento",
   "a.b.storage1": "Solo el {0} % de la unidad del sistema está libre ({1} GB)",
   "a.b.storage2": "Windows y los juegos se ralentizan cuando la unidad está casi llena",
+  "a.b.storage3": "Tu unidad {0} tiene {1} GB libres: hay espacio, solo que no está en la unidad del sistema",
+  "a.x.storage_move": "Mueve tus juegos, vídeos y archivos grandes a {0} (Configuración > Aplicaciones > Aplicaciones instaladas > Mover) y ejecuta el Sensor de almacenamiento para los archivos temporales.",
   "a.b.restart1": "Tu PC lleva encendido {0} días",
   "a.b.restart2": "Reiniciar libera la memoria y termina las actualizaciones pendientes",
   "a.b.preset1": "Tu tarjeta gráfica es {0}, clase {1} de 10",

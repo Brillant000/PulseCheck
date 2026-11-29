@@ -55,7 +55,6 @@ public static class AutoCheck
     public static async Task<Entry?> RunAsync(bool daily, bool notify)
     {
         if (daily && !IsDue(DateTime.Now)) return null;
-        if (await Licensing.StateAsync() == LicenseState.Locked) return null;
         Loc.Set(Loc.Detect());
         var scanner = new Scanner { Speed = false };      // no download in the background
         var results = await scanner.RunAsync(new Progress<(int i, int n, string label)>());

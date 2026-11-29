@@ -60,18 +60,20 @@ public partial class MainWindow
         Render();
     }
 
-    /// <summary>Tab label: the name and a small "NEW" badge.</summary>
-    UIElement AutoTabContent()
+    /// <summary>Side menu entry: an icon and the label, plus a small green dot when the automatic check is on.</summary>
+    static UIElement NavContent(string glyph, string label, bool dot = false)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(new TextBlock { Text = Loc.T("ac.tab"), VerticalAlignment = VerticalAlignment.Center });
-        row.Children.Add(new Border
+        row.Children.Add(new TextBlock
         {
-            Background = Theme.Br(AutoOn ? "Ok" : "Accent"), CornerRadius = new CornerRadius(6), Padding = new Thickness(5, 0, 5, 1), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = Loc.T(AutoOn ? "ac.on" : "ac.new"), FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Br("On") },
+            Text = glyph, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 16, Width = 26, VerticalAlignment = VerticalAlignment.Center,
         });
+        row.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+        if (dot) row.Children.Add(new System.Windows.Shapes.Ellipse { Width = 7, Height = 7, Fill = Theme.Br("Ok"), Margin = new Thickness(8, 1, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         return row;
     }
+
+    UIElement AutoTabContent() => NavContent("", Loc.T("ac.tab"), AutoOn);
 
     void RenderAuto()
     {
@@ -104,12 +106,13 @@ public partial class MainWindow
 
         var title = new StackPanel { Orientation = Orientation.Horizontal };
         title.Children.Add(Text(Loc.T("ac.title"), 17, FontWeights.Bold));
-        title.Children.Add(new Border
-        {
-            Background = Theme.Br(on ? "Ok" : "Accent"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 2, 8, 2),
-            Margin = new Thickness(10, 1, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = Loc.T(on ? "ac.on" : "ac.new"), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Br("On") },
-        });
+        if (on)
+            title.Children.Add(new Border
+            {
+                Background = Theme.Br("Ok"), CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 2, 8, 2),
+                Margin = new Thickness(10, 1, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = Loc.T("ac.on"), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Br("On") },
+            });
 
         var body = new StackPanel { Margin = new Thickness(14, 0, 0, 0) };
         body.Children.Add(title);

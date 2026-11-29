@@ -42,6 +42,14 @@ public partial class MainWindow
             var s = Text(fail + warn == 0 ? Loc.T("ui.v_none") : Loc.T("ui.v_n", fail, warn), 13.5, null, "Muted", new Thickness(0, 2, 0, 16)); s.TextAlignment = TextAlignment.Center;
             col.Children.Add(v); col.Children.Add(s);
 
+            int batch = BatchFixIds().Count;
+            if (batch > 0)
+            {
+                var all = new Button { Style = (Style)FindResource("Primary"), Content = Loc.T("fx.all_btn", batch), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, -4, 0, 16) };
+                all.Click += (_, _) => FixAllNow();
+                col.Children.Add(all);
+            }
+
             var grid = new UniformGrid { Columns = 2 };
             foreach (var (title, cats) in Tiles) grid.Children.Add(Tile(title, cats));
             col.Children.Add(grid);

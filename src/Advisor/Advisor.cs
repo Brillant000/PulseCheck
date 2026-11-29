@@ -90,8 +90,10 @@ public static class Advisor
                 M("a.x.powerplan"), 0, "a.gain.large", "ms-settings:powersleep", "power"));
 
         if (h.SysFreeGB > 0 && h.SysFreePct < 15)
-            list.Add(Make(SugKind.Quick, 2, "a.t.storage", new[] { M("a.b.storage1", h.SysFreePct, h.SysFreeGB), M("a.b.storage2") },
-                M("a.x.storage"), 0, "a.gain.moderate", "ms-settings:storagesense", "cleantemp"));
+            list.Add(Make(SugKind.Quick, 2, "a.t.storage",
+                new[] { M("a.b.storage1", h.SysFreePct, h.SysFreeGB), M("a.b.storage2") }
+                    .Concat(h.OtherDrive.Length > 0 ? new[] { M("a.b.storage3", h.OtherDrive, h.OtherFreeGB) } : Array.Empty<Msg>()).ToArray(),
+                M(h.OtherDrive.Length > 0 ? "a.x.storage_move" : "a.x.storage", h.OtherDrive), 0, "a.gain.moderate", "ms-settings:storagesense", "cleantemp"));
 
         if (h.UptimeDays > 14)
             list.Add(Make(SugKind.Quick, 4, "a.t.restart", new[] { M("a.b.restart1", h.UptimeDays), M("a.b.restart2") },

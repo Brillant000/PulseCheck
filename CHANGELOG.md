@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.1
+
+- **Side menu** instead of the top tabs, with an icon per entry; the language choice is a single "Languages" button at the top right.
+- **Cleanup tab.** Removes temporary files, thumbnail cache, old error reports and (admin) Windows temp and update caches, after a confirmation. Pictures, videos, documents, archives and programs in a Temp folder are never deleted, the Recycle Bin is only emptied if ticked, and every category has an age limit.
+- **Drivers tab.** Searches Windows Update for driver updates and installs the ones you choose (administrator mode); only drivers published by Microsoft.
+- **Fix everything button** in the Diagnostic: one confirmation, then every fix that needs no choice (power plan, refresh rate, proxy, game capture, Game Mode, temporary files); each remains undoable.
+- **PDF report** in addition to HTML.
+- **Solutions renamed Improvements** (four languages). The Improvements and Speedtest tabs are the premium ones once the subscription exists; the rest stays free.
+- Report fixes: memory at base speed is no longer shown as fine, readable socket name (LGA1200...), platform examples translated, streaming apps no longer flagged as preinstalled software, and a suggestion to move files to another drive when C: is full.
+- 215 tests.
+
 ## 1.7.0
 
 - **Speedtest tab.** Measures latency, jitter, download and upload speed over several connections to Cloudflare's public servers, with a live gauge, what your connection allows (HD, 4K, video calls, online gaming) and the last five tests. Jitter ignores isolated spikes.
