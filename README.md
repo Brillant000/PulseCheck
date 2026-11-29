@@ -51,6 +51,9 @@ Every finding comes with a plain-language fix. You also get a health score out o
 
 English, Français, Español and Deutsch. Light and dark themes follow Windows.
 
+## Automatic check
+
+PulseCheck can check your PC by itself, in the background, without opening a window: after each startup, once a day or once a week. Each check is read-only, saves an HTML report in `Documents\PulseCheck\Rapports` and shows a notification with the score. It is offered at first launch, off until you turn it on, needs no administrator rights, and can be turned off from the same card. The checks follow PulseCheck's fixed diagnostic rules; nothing is sent anywhere.
 ## Download and verify
 
 Download `PulseCheck.exe` from the [latest release](https://github.com/Brillant000/PulseCheck/releases/latest). Nothing to install (Windows 10/11, 64-bit, .NET is bundled).

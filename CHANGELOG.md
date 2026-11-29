@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- **New: automatic check.** PulseCheck can now check the PC by itself, in the background, without opening a window: after each startup, once a day, or once a week (your choice). Each check is read-only, saves an HTML report in `Documents\PulseCheck\Rapports` (the 20 latest are kept) and shows a notification with the score; clicking it opens the report.
+- It is offered once at first launch in a clear window with three frequency cards, and stays pinned at the top of the Diagnostic tab (turn off, change frequency, open the latest report). It is off until you turn it on, needs no administrator rights, and uses two Windows scheduled tasks for your account that you can see in the Task Scheduler.
+- The tasks repair themselves if the app is moved or updated. In the Microsoft Store package they start the app through its `pulsecheck.exe` execution alias (declared in the manifest).
+- Background errors never show a window; they go to the local `error.log`.
+- Four languages. 14 new tests (141 in total), including a validation of both task definitions by the real Windows Task Scheduler (nothing registered by the tests).
 ## 1.4.1
 
 - The Solutions tab no longer says "PulseCheck changes nothing for you", which was out of date since the Fix buttons. It now says nothing is changed unless you press Fix and confirm (four languages).

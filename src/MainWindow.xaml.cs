@@ -44,11 +44,13 @@ public partial class MainWindow : Window
         if (Scanner.IsAdmin) AdminBtn.Visibility = Visibility.Collapsed;
         ApplyLanguage();
         Render();
+        if (Arg("--screenshot") == null && AutoOn && autoFreq is { } keep) _ = Task.Run(() => { if (AutoSchedule.NeedsRefresh()) AutoSchedule.Install(keep, removeOnFailure: false); });
 
         Loaded += async (_, _) =>
         {
             var shot = Arg("--screenshot");
-            if (shot == null) return;
+            if (Arg("--auto-preview") is string ap) { AutoSetupWindow.Preview(this, ap); Application.Current.Shutdown(); return; }
+            if (shot == null) { await OfferAutoOnFirstLaunch(); return; }
             SpeedBox.IsChecked = Has("--speed");
             await ScanAsync();
             if (Arg("--profile") != null) { usage = Enum.Parse<Usage>(Arg("--profile")!, true); SelectProfile(); Render(); }
@@ -236,6 +238,7 @@ public partial class MainWindow : Window
     {
         ResultsPanel.Children.Clear();
         Ring.SetScore(results.Count > 0 ? Scanner.Score(results) : null);
+        if (!solutions) ResultsPanel.Children.Add(AutoCard());
         if (solutions) RenderSolutions(); else RenderDiagnostic();
     }
 
