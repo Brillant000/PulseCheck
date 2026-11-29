@@ -15,8 +15,7 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
-  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  IgnorableNamespaces="uap rescap uap5 desktop">
+  IgnorableNamespaces="uap rescap uap5">
 
   <Identity Name="PulseCheck.Test" Publisher="CN=PulseCheck Test" Version="1.4.0.0" ProcessorArchitecture="x64" />
 
@@ -49,10 +48,10 @@
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
       </uap:VisualElements>
       <Extensions>
-        <!-- Lets the Windows scheduled tasks of the automatic check start the app: pulsecheck.exe --auto-check -->
+        <!-- Lets the Windows scheduled tasks of the automatic check start the app through pulsecheck.exe -->
         <uap5:Extension Category="windows.appExecutionAlias" Executable="PulseCheck.exe" EntryPoint="Windows.FullTrustApplication">
           <uap5:AppExecutionAlias>
-            <desktop:ExecutionAlias Alias="pulsecheck.exe" />
+            <uap5:ExecutionAlias Alias="pulsecheck.exe" />
           </uap5:AppExecutionAlias>
         </uap5:Extension>
       </Extensions>
