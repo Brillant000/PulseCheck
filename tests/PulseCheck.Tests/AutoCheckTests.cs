@@ -134,7 +134,7 @@ public class AutoCheckTests : IDisposable
         string[] keys = { "ac.title", "ac.new", "ac.on", "ac.desc", "ac.enable", "ac.disable", "ac.off", "ac.none", "ac.last", "ac.open",
                           "ac.folder", "ac.confirm_title", "ac.confirm_body", "ac.failed", "ac.notif_title", "ac.notif_ok", "ac.notif_bad",
                           "ac.setup_intro", "ac.freq_title", "ac.f_startup", "ac.f_startup_d", "ac.f_daily", "ac.f_daily_d", "ac.f_weekly", "ac.f_weekly_d",
-                          "ac.rec", "ac.setup_yes", "ac.setup_save", "ac.setup_later", "ac.change", "ac.freq_now" };
+                          "ac.rec", "ac.setup_yes", "ac.setup_save", "ac.setup_later", "ac.change", "ac.freq_now", "ac.tab", "ac.recent" };
         foreach (var k in keys)
         {
             Loc.Set("en"); var en = Loc.T(k);

@@ -128,6 +128,8 @@
   "ui.tile_newpc": "Contrôles PC neuf",
   "ui.tile_ok": "Tout est bon",
   "ui.tile_n": "{0} à vérifier",
+  "ac.tab": "Contrôle auto",
+  "ac.recent": "Derniers contrôles",
   "ui.privacy": "100 % local : rien n'est envoyé, hormis les tests réseau (ping, DNS, une petite requête web).",
   "ui.not_admin": "Pas en administrateur : quelques tests sont limités.",
   "ui.report_title": "Rapport PulseCheck",

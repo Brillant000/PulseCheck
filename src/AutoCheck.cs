@@ -39,6 +39,9 @@ public static class AutoCheck
     /// <summary>The most recent automatic report, or null.</summary>
     public static Entry? Last() => Entries().OrderByDescending(e => e.When).FirstOrDefault();
 
+    /// <summary>The latest reports, newest first.</summary>
+    public static IReadOnlyList<Entry> Recent(int count) => Entries().OrderByDescending(e => e.When).Take(count).ToList();
+
     /// <summary>True when no automatic check was made during the last <see cref="MinGap"/>.</summary>
     public static bool IsDue(DateTime now) => Last() is not { } l || now - l.When >= MinGap;
 

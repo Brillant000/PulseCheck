@@ -128,6 +128,8 @@
   "ui.tile_newpc": "Prüfungen für neue PCs",
   "ui.tile_ok": "Alles in Ordnung",
   "ui.tile_n": "{0} zu prüfen",
+  "ac.tab": "Auto-Prüfung",
+  "ac.recent": "Letzte Prüfungen",
   "ui.privacy": "100 % lokal: Es wird nichts gesendet, außer den Netzwerktests (Ping, DNS, eine kleine Webanfrage).",
   "ui.not_admin": "Nicht als Administrator ausgeführt: einige Prüfungen sind eingeschränkt.",
   "ui.report_title": "PulseCheck-Bericht",

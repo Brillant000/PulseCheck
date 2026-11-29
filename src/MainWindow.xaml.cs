@@ -25,16 +25,22 @@ public partial class MainWindow : Window
     string? Arg(string name) { var i = Array.IndexOf(cli, name); return i >= 0 && i + 1 < cli.Length ? cli[i + 1] : null; }
     bool Has(string name) => cli.Contains(name);
 
-    RadioButton? viewScan, viewSol;
+    RadioButton? viewScan, viewSol, viewAuto;
     readonly Dictionary<Usage, RadioButton> profileButtons = new();
 
     public MainWindow()
     {
         InitializeComponent();
+        if (Arg("--screenshot") != null || Arg("--auto-preview") != null)
+        {
+            // capture modes render the window without ever showing it on the user's screen
+            WindowStartupLocation = WindowStartupLocation.Manual; Left = -32000; Top = -32000; ShowInTaskbar = false;
+        }
         Theme.Load();
         if (Arg("--theme") is string th) Theme.Dark = th == "dark";
         Loc.Set(Arg("--lang") ?? Loc.Detect());
         solutions = Arg("--view") == "solutions";
+        autoView = Arg("--view") == "auto";
         if (Enum.TryParse<Usage>(Arg("--profile"), true, out var up)) usage = up;
         VersionText.Text = "v" + Ver;
         BuildLangPanel();
@@ -52,6 +58,12 @@ public partial class MainWindow : Window
             if (Arg("--auto-preview") is string ap) { AutoSetupWindow.Preview(this, ap); Application.Current.Shutdown(); return; }
             if (shot == null) { await OfferAutoOnFirstLaunch(); return; }
             SpeedBox.IsChecked = Has("--speed");
+            if (Arg("--size") is string sz && sz.Split('x') is [var sw, var sh] && double.TryParse(sw, out var wantW) && double.TryParse(sh, out var wantH))
+            {
+                // the screenshot is taken of the window content: size the window so that content is exactly WxH
+                Width = wantW + (ActualWidth - Root.ActualWidth); Height = wantH + (ActualHeight - Root.ActualHeight);
+                UpdateLayout(); await Task.Delay(400);
+            }
             await ScanAsync();
             if (Arg("--profile") != null) { usage = Enum.Parse<Usage>(Arg("--profile")!, true); SelectProfile(); Render(); }
             if (Arg("--fix-preview") is string fid && Arg("--fix-out") is string fout && Fixes.Create(fid) is Fix pf)
@@ -91,9 +103,10 @@ public partial class MainWindow : Window
 
     void BuildViewPanel()
     {
-        viewScan = Seg("view", !solutions, () => { solutions = false; ApplyLanguage(); Render(); });
-        viewSol = Seg("view", solutions, () => { solutions = true; ApplyLanguage(); Render(); });
-        ViewPanel.Children.Add(viewScan); ViewPanel.Children.Add(viewSol);
+        viewScan = Seg("view", !solutions && !autoView, () => { solutions = false; autoView = false; ApplyLanguage(); Render(); });
+        viewSol = Seg("view", solutions, () => { solutions = true; autoView = false; ApplyLanguage(); Render(); });
+        viewAuto = Seg("view", autoView, () => { solutions = false; autoView = true; ApplyLanguage(); Render(); });
+        ViewPanel.Children.Add(viewScan); ViewPanel.Children.Add(viewSol); ViewPanel.Children.Add(viewAuto);
     }
 
     void BuildProfilePanel()
@@ -129,6 +142,7 @@ public partial class MainWindow : Window
         ThemeBtn.ToolTip = Loc.T("ui.theme");
         if (viewScan != null) viewScan.Content = Loc.T("a.ui.tab_scan");
         if (viewSol != null) viewSol.Content = Loc.T("a.ui.tab_adv");
+        if (viewAuto != null) viewAuto.Content = AutoTabContent();
         ProfileLabel.Text = Loc.T("a.ui.profile");
         foreach (var (u, rb) in profileButtons) rb.Content = Loc.T(Advisor.ProfileKey(u));
         ProfileBar.Visibility = solutions ? Visibility.Visible : Visibility.Collapsed;
@@ -239,8 +253,8 @@ public partial class MainWindow : Window
         ResultsPanel.Children.Clear();
         Ring.SetScore(results.Count > 0 ? Scanner.Score(results) : null);
         if (solutions) { RenderSolutions(); return; }
+        if (autoView) { RenderAuto(); return; }
         ResultsPanel.Children.Add(Hero());
-        ResultsPanel.Children.Add(AutoCard());
         RenderDiagnostic();
     }
 

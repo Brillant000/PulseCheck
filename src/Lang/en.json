@@ -128,6 +128,8 @@
   "ui.tile_newpc": "New-PC checks",
   "ui.tile_ok": "All good",
   "ui.tile_n": "{0} to check",
+  "ac.tab": "Auto check",
+  "ac.recent": "Latest checks",
   "ui.privacy": "100 % local: nothing is sent anywhere except the network tests (ping, DNS, a small web request).",
   "ui.not_admin": "Not running as administrator: a few checks are limited.",
   "ui.report_title": "PulseCheck report",

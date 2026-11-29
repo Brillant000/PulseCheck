@@ -8,6 +8,7 @@ namespace PulseCheck;
 /// <summary>The highlighted "automatic check" card at the top of the Diagnostic tab, and its first-launch offer.</summary>
 public partial class MainWindow
 {
+    bool autoView;
     bool? autoOn;
     AutoFreq? autoFreq;
     bool AutoOn => (autoOn ??= LoadAuto()) == true;
@@ -42,6 +43,43 @@ public partial class MainWindow
         }
         autoOn = true; autoFreq = f;
         Render();
+    }
+
+    /// <summary>Tab label: the name and a small "NEW" badge.</summary>
+    UIElement AutoTabContent()
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(new TextBlock { Text = Loc.T("ac.tab"), VerticalAlignment = VerticalAlignment.Center });
+        row.Children.Add(new Border
+        {
+            Background = Theme.Br(AutoOn ? "Ok" : "Accent"), CornerRadius = new CornerRadius(6), Padding = new Thickness(5, 0, 5, 1), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock { Text = Loc.T(AutoOn ? "ac.on" : "ac.new"), FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Br("On") },
+        });
+        return row;
+    }
+
+    void RenderAuto()
+    {
+        ResultsPanel.Children.Add(AutoCard());
+        var recent = AutoCheck.Recent(5);
+        if (recent.Count == 0) return;
+        ResultsPanel.Children.Add(Text(Loc.T("ac.recent"), 16, FontWeights.SemiBold, "Ink", new Thickness(2, 6, 0, 8)));
+        var list = new StackPanel();
+        for (int i = 0; i < recent.Count; i++)
+        {
+            var e = recent[i];
+            var row = new DockPanel { Margin = new Thickness(16, 10, 16, 10) };
+            var open = new Button { Content = Loc.T("ac.open"), Style = (Style)FindResource("Btn"), Margin = new Thickness(12, 0, 0, 0), Padding = new Thickness(12, 5, 12, 5) };
+            open.Click += (_, _) => AutoCheck.Open(e.Path);
+            DockPanel.SetDock(open, Dock.Right);
+            var score = new TextBlock { Text = e.Score + "/100", FontSize = 15, FontWeight = FontWeights.Bold, Width = 80, VerticalAlignment = VerticalAlignment.Center, Foreground = Theme.Br(e.Score >= 85 ? "Ok" : e.Score >= 60 ? "Warn" : "Bad") };
+            DockPanel.SetDock(score, Dock.Left);
+            row.Children.Add(open); row.Children.Add(score);
+            row.Children.Add(new TextBlock { Text = e.When.ToString("f"), VerticalAlignment = VerticalAlignment.Center, Foreground = Theme.Br("Muted") });
+            list.Children.Add(row);
+            if (i < recent.Count - 1) list.Children.Add(new Border { Height = 1, Background = Theme.Br("Line") });
+        }
+        ResultsPanel.Children.Add(Card(list));
     }
 
     Border AutoCard()

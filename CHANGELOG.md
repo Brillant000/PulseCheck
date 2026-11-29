@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- **The automatic check has its own tab**, next to Solutions, with a small "NEW" badge (it turns into a green "ON" badge once enabled). The tab holds the activation card (turn on, change frequency, turn off) and the list of the five latest checks, each with a button that opens its report. The Diagnostic tab now keeps the score ring and the area tiles.
+- Capture modes used for the documentation no longer show a window on screen.
 ## 1.6.0
 
 - **New look.** The Diagnostic tab opens on a big score ring with a verdict (excellent, good, needs attention, poor) and one tile per area (system and storage, security, network, new-PC checks), each showing "all good" or how many items to check. Dark is now the default theme (your choice with the theme button is remembered), with a refined dark palette, rounded cards and a slimmer scroll bar.
