@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
 using System.Net;
 using System.Net.Http;
@@ -27,6 +27,17 @@ public sealed class Scanner
 
     public static bool IsAdmin =>
         new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
+
+    /// <summary>Identifies one finding (its name plus what it is about, e.g. which disk), so that "ignore" survives the next scan.</summary>
+    public static string CheckKey(CheckResult r) => r.Name.Key + "|" + string.Join("|", r.Name.Args.Select(a => a?.ToString() ?? ""));
+
+    /// <summary>Findings the user ignored become plain information: they no longer count in the score or in the list of points to watch.</summary>
+    public static List<CheckResult> ApplyIgnores(IEnumerable<CheckResult> results, ICollection<string> ignored) =>
+        results.Select(r => r.Status is Status.Warn or Status.Fail && ignored.Contains(CheckKey(r))
+            ? r with { Status = Status.Info, Detail = new Msg("d.ignored", r.Detail.Text), Fix = null } : r).ToList();
+
+    /// <summary>Checks that need administrator rights to give an answer.</summary>
+    static readonly string[] AdminChecks = { "n.tpm" };
 
     public static int Score(IEnumerable<CheckResult> r) =>
         Math.Max(0, 100 - 15 * r.Count(x => x.Status == Status.Fail) - 5 * r.Count(x => x.Status == Status.Warn));
@@ -62,6 +73,11 @@ public sealed class Scanner
                 }
             }
             progress.Report((steps.Count, steps.Count, "p.verdict"));
+            if (!IsAdmin)
+            {
+                var skipped = R.Where(r => r.Status == Status.Info && AdminChecks.Contains(r.Name.Key)).Select(r => r.Name.Text).Distinct().ToList();
+                if (skipped.Count > 0) A(Sys_, "n.limited", Status.Info, "d.limited", new object[] { string.Join(", ", skipped) });
+            }
             return R;
         });
     }
@@ -106,18 +122,27 @@ public sealed class Scanner
     }
 
     // ------------------------------------------------------------------ CPU / RAM
+    /// <summary>The measured load minus what PulseCheck itself used, never below zero.</summary>
+    internal static int AdjustedLoad(double measured, double ownPercent) => (int)Math.Round(Math.Max(0, measured - Math.Max(0, ownPercent)));
+
     void CpuRam()
     {
+        // 8 readings over about 4 seconds; the share of the processor used by PulseCheck itself is taken out, so that
+        // the analysis never reports its own work as a heavy load
         double sum = 0; int n = 0;
-        for (int i = 0; i < 4; i++)
+        using var self = Process.GetCurrentProcess();
+        var cpu0 = self.TotalProcessorTime; long t0 = Stopwatch.GetTimestamp();
+        for (int i = 0; i < 8; i++)
         {
             var p = Wmi.Q("SELECT LoadPercentage FROM Win32_Processor");
             if (p.Count > 0) { sum += p.Average(x => Wmi.G<double>(x, "LoadPercentage")); n++; }
-            Thread.Sleep(400);
+            Thread.Sleep(450);
         }
+        self.Refresh();
+        double own = 100 * (self.TotalProcessorTime - cpu0).TotalSeconds / (Stopwatch.GetElapsedTime(t0).TotalSeconds * Environment.ProcessorCount);
         if (n > 0)
         {
-            int avg = (int)Math.Round(sum / n);
+            int avg = AdjustedLoad(sum / n, own);
             var s = avg >= 90 ? Status.Fail : avg >= 70 ? Status.Warn : Status.Ok;
             A(Sys_, "n.cpuload", s, "d.pct", new object[] { avg }, s == Status.Ok ? null : "f.cpu");
         }
@@ -138,6 +163,17 @@ public sealed class Scanner
     }
 
     // ------------------------------------------------------------------ STORAGE
+    /// <summary>
+    /// Free space is judged on the percentage AND the real amount: 15 % of a 2 TB disk (300 GB) is no problem,
+    /// 10 % of a 120 GB disk (12 GB) is.
+    /// </summary>
+    internal static Status DiskStatus(int freePercent, double freeGb)
+    {
+        if (freeGb < 5 || (freePercent < 10 && freeGb < 50)) return Status.Fail;
+        if (freeGb < 10 || (freePercent < 20 && freeGb < 100)) return Status.Warn;
+        return Status.Ok;
+    }
+
     void Storage()
     {
         foreach (var d in Wmi.Q("SELECT DeviceID,FreeSpace,Size FROM Win32_LogicalDisk WHERE DriveType=3"))
@@ -145,7 +181,7 @@ public sealed class Scanner
             double size = Wmi.G<double>(d, "Size"), free = Wmi.G<double>(d, "FreeSpace");
             if (size <= 0) continue;
             int pct = (int)Math.Round(100 * free / size);
-            var s = pct < 10 ? Status.Fail : pct < 20 ? Status.Warn : Status.Ok;
+            var s = DiskStatus(pct, free / 1073741824d);
             A(Sto_, "n.diskspace", s, "d.diskspace", new object[] { Math.Round(free / 1073741824d, 1), pct },
               s == Status.Ok ? null : "f.diskspace", na: new object[] { Wmi.G<string>(d, "DeviceID") });
         }
@@ -165,15 +201,18 @@ public sealed class Scanner
     // ------------------------------------------------------------------ SYSTEM
     void SystemHealth()
     {
-        double days = Math.Round(TimeSpan.FromMilliseconds(Environment.TickCount64).TotalDays, 1);
+        // time since the last real restart: with Windows "Fast Startup" a shutdown does not reset the tick counter
+        double days = Math.Round((LastFullBoot() is DateTime fb ? DateTime.Now - fb : TimeSpan.FromMilliseconds(Environment.TickCount64)).TotalDays, 1);
         A(Sys_, "n.uptime", days > 14 ? Status.Warn : Status.Ok, "d.uptime", new object[] { days }, days > 14 ? "f.uptime" : null);
 
         bool pending = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending") != null
                     || Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired") != null;
         if (pending) A(Sys_, "n.reboot", Status.Warn, "d.reboot", f: "f.reboot"); else A(Sys_, "n.reboot", Status.Ok, "d.none");
 
-        int startup = StartupCount();
-        A(Sys_, "n.startup", startup > 15 ? Status.Warn : Status.Ok, "d.startup", new object[] { startup }, startup > 15 ? "f.startup" : null);
+        var startupNames = StartupItems();
+        int startup = startupNames.Count;
+        A(Sys_, "n.startup", startup > 15 ? Status.Warn : Status.Ok, "d.startup",
+          new object[] { startup, string.Join(", ", startupNames.Take(8)) + (startup > 8 ? "…" : "") }, startup > 15 ? "f.startup" : null);
 
         var critical = new[] { "EventLog", "Dhcp", "Dnscache", "mpssvc", "Winmgmt", "nlasvc", "LanmanWorkstation", "Audiosrv" };
         var stopped = Wmi.Q("SELECT Name,State,DisplayName FROM Win32_Service")
@@ -183,14 +222,18 @@ public sealed class Scanner
         else A(Sys_, "n.services", Status.Ok, "d.allrunning");
 
         var bad = Wmi.Q("SELECT Name,ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0")
-            .Where(d => Wmi.G<int>(d, "ConfigManagerErrorCode") is not (22 or 45)).Select(d => T(Wmi.G<string>(d, "Name"))).Distinct().ToList();
+            .Where(d => Wmi.G<int>(d, "ConfigManagerErrorCode") is not (22 or 45))
+            .Select(d => $"{T(Wmi.G<string>(d, "Name"))} ({Loc.T("d.code")} {Wmi.G<int>(d, "ConfigManagerErrorCode")})").Distinct().ToList();
         if (bad.Count > 0) A(Sys_, "n.devices", Status.Warn, "d.devices", new object[] { bad.Count, string.Join(", ", bad.Take(4)) }, "f.devices");
         else A(Sys_, "n.devices", Status.Ok, "d.nodev");
 
         EventErrors();
     }
 
-    internal static int StartupCount()
+    internal static int StartupCount() => StartupItems().Count;
+
+    /// <summary>The programs that start with Windows (those the user has not turned off), by name.</summary>
+    internal static List<string> StartupItems()
     {
         var items = Wmi.Q("SELECT Name FROM Win32_StartupCommand").Select(o => Wmi.G<string>(o, "Name") ?? "").ToList();
         var disabled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -211,57 +254,117 @@ public sealed class Scanner
                     disabled.Add(Regex.Replace(name, @"\.lnk$", "", RegexOptions.IgnoreCase));
                 }
         }
-        return items.Count(n => !disabled.Contains(n));
+        return items.Where(n => n.Length > 0 && !disabled.Contains(n)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>When Windows last did a full start (not a Fast Startup resume), from the boot events; null when the log has none.</summary>
+    internal static DateTime? LastFullBoot()
+    {
+        try
+        {
+            var q = new EventLogQuery("System", PathType.LogName, "*[System[Provider[@Name='Microsoft-Windows-Kernel-Boot'] and EventID=27]]") { ReverseDirection = true };
+            using var rd = new EventLogReader(q);
+            int seen = 0;
+            for (EventRecord? e = rd.ReadEvent(); e != null && seen < 40; e = rd.ReadEvent(), seen++)
+            {
+                using (e)
+                    if (e.Properties.Count > 0 && Convert.ToUInt32(e.Properties[0].Value) == 0 && e.TimeCreated is DateTime t) return t;
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    /// <summary>Error events that Windows logs all the time without anything being wrong (Microsoft documents them as safe to ignore).</summary>
+    internal static readonly (string provider, int id)[] NoisyEvents =
+    {
+        ("Microsoft-Windows-DistributedCOM", 10016), ("Microsoft-Windows-DistributedCOM", 10010), ("Microsoft-Windows-DistributedCOM", 10001),
+    };
+
+    /// <summary>What the error log says, in the three numbers the report needs.</summary>
+    internal sealed record EventSummary(int Signal, int Noise, string Top, int Crashes, int DiskFaults);
+
+    internal static EventSummary Summarize(IReadOnlyList<(string provider, int id, DateTime time)> events)
+    {
+        bool Noisy((string provider, int id, DateTime time) e) => NoisyEvents.Any(n => n.provider == e.provider && n.id == e.id);
+        var signal = events.Where(e => !Noisy(e)).ToList();
+        var top = string.Join(", ", signal.GroupBy(e => e.provider).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Key} ×{g.Count()}"));
+
+        // one crash writes several events (Kernel-Power 41 and BugCheck 1001): events less than 15 minutes apart are one crash
+        var times = events.Where(e => (e.provider == "Microsoft-Windows-Kernel-Power" && e.id == 41) || (e.provider == "BugCheck" && e.id == 1001))
+                          .Select(e => e.time).OrderBy(t => t).ToList();
+        int crashes = 0; DateTime? lastCrash = null;
+        foreach (var t in times) { if (lastCrash == null || (t - lastCrash.Value).TotalMinutes > 15) crashes++; lastCrash = t; }
+
+        // only events that really point at a failing disk or file system (not, for example, a USB drive pulled out)
+        int disk = events.Count(e => (e.provider == "disk" && e.id is 7 or 11 or 51 or 52) || (e.provider == "Ntfs" && e.id is 55 or 137 or 140));
+        return new EventSummary(signal.Count, events.Count - signal.Count, top, crashes, disk);
     }
 
     void EventErrors()
     {
-        var events = new List<(string provider, int id)>();
+        var events = new List<(string provider, int id, DateTime time)>();
         foreach (var log in new[] { "System", "Application" })
         {
             try
             {
                 var q = new EventLogQuery(log, PathType.LogName, "*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= 604800000]]]");
                 using var rd = new EventLogReader(q);
-                for (EventRecord? e = rd.ReadEvent(); e != null && events.Count < 2000; e = rd.ReadEvent())
+                int n = 0;                                    // up to 3000 per log, so that a busy log cannot hide the other one
+                for (EventRecord? e = rd.ReadEvent(); e != null && n < 3000; e = rd.ReadEvent(), n++)
                 {
-                    using (e) events.Add((e.ProviderName ?? "?", e.Id));
+                    using (e) events.Add((e.ProviderName ?? "?", e.Id, e.TimeCreated ?? DateTime.MinValue));
                 }
             }
             catch { }
         }
         if (events.Count == 0) { A(Sys_, "n.events", Status.Ok, "d.noevents"); return; }
 
-        var top = string.Join(", ", events.GroupBy(e => e.provider).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Key} ×{g.Count()}"));
-        A(Sys_, "n.events", events.Count > 200 ? Status.Warn : Status.Info, "d.events", new object[] { events.Count, top }, events.Count > 200 ? "f.events" : null);
-
-        int crashes = events.Count(e => (e.provider == "Microsoft-Windows-Kernel-Power" && e.id == 41) || (e.provider.Contains("BugCheck") && e.id == 1001));
-        if (crashes > 0) A(Sys_, "n.crashes", Status.Fail, "d.crashes", new object[] { crashes }, "f.crashes");
-        int disk = events.Count(e => e.provider is "disk" or "Ntfs" or "volmgr");
-        if (disk > 0) A(Sys_, "n.diskerrors", Status.Fail, "d.diskerrors", new object[] { disk }, "f.diskerrors");
+        var s = Summarize(events);
+        if (s.Signal == 0) A(Sys_, "n.events", Status.Ok, "d.noevents");
+        else A(Sys_, "n.events", s.Signal > 200 ? Status.Warn : Status.Info, "d.events", new object[] { s.Signal, s.Top }, s.Signal > 200 ? "f.events" : null);
+        if (s.Crashes > 0) A(Sys_, "n.crashes", Status.Fail, "d.crashes", new object[] { s.Crashes }, "f.crashes");
+        if (s.DiskFaults > 0) A(Sys_, "n.diskerrors", Status.Fail, "d.diskerrors", new object[] { s.DiskFaults }, "f.diskerrors");
     }
 
     // ------------------------------------------------------------------ SECURITY
     void Security()
     {
         var mp = Wmi.Q("SELECT RealTimeProtectionEnabled,AntivirusSignatureAge FROM MSFT_MpComputerStatus", @"root\Microsoft\Windows\Defender").FirstOrDefault();
-        if (mp == null) A(Sec_, "n.antivirus", Status.Info, "d.noav");
+        // another antivirus (Norton, McAfee...) that is switched on makes Defender step aside: that is normal, not a fault
+        var otherAv = SecurityCenter.ActiveOthers(SecurityCenter.Products("AntivirusProduct"));
+        string otherNames = string.Join(", ", otherAv.Select(a => a.name));
+        if (mp == null)
+        {
+            if (otherAv.Count > 0) A(Sec_, "n.antivirus", Status.Ok, "d.av_other", new object[] { otherNames });
+            else A(Sec_, "n.antivirus", Status.Info, "d.noav");
+        }
         else
         {
             bool rt = Wmi.G<bool>(mp, "RealTimeProtectionEnabled");
-            A(Sec_, "n.defender", rt ? Status.Ok : Status.Fail, rt ? "d.on" : "d.off", f: rt ? null : "f.defender");
-            int age = Wmi.G<int>(mp, "AntivirusSignatureAge");
-            A(Sec_, "n.sigs", age > 7 ? Status.Warn : Status.Ok, "d.sigs", new object[] { age }, age > 7 ? "f.sigs" : null);
+            if (!rt && otherAv.Count > 0)
+            {
+                A(Sec_, "n.defender", Status.Ok, "d.av_other", new object[] { otherNames });
+                var stale = otherAv.Where(a => !SecurityCenter.IsUpToDate(a.state)).Select(a => a.name).ToList();
+                if (stale.Count > 0) A(Sec_, "n.sigs", Status.Warn, "d.av_other_old", new object[] { string.Join(", ", stale) }, "f.sigs");
+            }
+            else
+            {
+                A(Sec_, "n.defender", rt ? Status.Ok : Status.Fail, rt ? "d.on" : "d.off", f: rt ? null : "f.defender");
+                int age = Wmi.G<int>(mp, "AntivirusSignatureAge");
+                A(Sec_, "n.sigs", age > 7 ? Status.Warn : Status.Ok, "d.sigs", new object[] { age }, age > 7 ? "f.sigs" : null);
+            }
         }
 
         var profiles = Wmi.Q("SELECT Name,Enabled FROM MSFT_NetFirewallProfile", @"root\StandardCimv2");
         if (profiles.Count > 0)
         {
             var off = profiles.Where(p => Wmi.G<int>(p, "Enabled") == 0).Select(p => Wmi.G<string>(p, "Name")).ToList();
-            if (off.Count > 0) A(Sec_, "n.firewall", Status.Fail, "d.fwoff", new object[] { string.Join(", ", off) }, "f.firewall");
+            var otherFw = SecurityCenter.ActiveOthers(SecurityCenter.Products("FirewallProduct"));
+            if (off.Count > 0 && otherFw.Count > 0) A(Sec_, "n.firewall", Status.Ok, "d.fw_other", new object[] { string.Join(", ", otherFw.Select(f => f.name)) });
+            else if (off.Count > 0) A(Sec_, "n.firewall", Status.Fail, "d.fwoff", new object[] { string.Join(", ", off) }, "f.firewall");
             else A(Sec_, "n.firewall", Status.Ok, "d.fwon");
         }
-
         DateTime? last = null;
         foreach (var q in Wmi.Q("SELECT InstalledOn FROM Win32_QuickFixEngineering"))
         {
@@ -277,6 +380,14 @@ public sealed class Scanner
         {
             int days = (int)(DateTime.Now - last.Value).TotalDays;
             A(Sec_, "n.updates", days > 60 ? Status.Warn : Status.Ok, "d.updates", new object[] { days }, days > 60 ? "f.updates" : null);
+        }
+
+        // updates waiting to be installed (Windows Update itself answers; skipped quietly when it does not within 20 s)
+        var waiting = PendingUpdates.Search(TimeSpan.FromSeconds(20));
+        if (waiting != null)
+        {
+            if (waiting.Count == 0) A(Sec_, "n.updates_pending", Status.Ok, "d.nopending");
+            else A(Sec_, "n.updates_pending", Status.Warn, "d.pending", new object[] { waiting.Count, string.Join("; ", waiting.Take(3)) }, "f.pending");
         }
 
         using (var sb = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State"))

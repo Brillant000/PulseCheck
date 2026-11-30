@@ -54,12 +54,39 @@ public partial class MainWindow
             var grid = new UniformGrid { Columns = 2 };
             foreach (var (title, cats) in Tiles) grid.Children.Add(Tile(title, cats));
             col.Children.Add(grid);
+            if (ScoreTrend() is UIElement trend) col.Children.Add(trend);
             col.Children.Add(ActionRow(scanned: true, secondaryScan: batch > 0));
         }
 
         var card = Card(col);
         card.CornerRadius = new CornerRadius(16);
         return card;
+    }
+
+    /// <summary>The score of the last analyses as small bars, oldest on the left; nothing until there are at least two.</summary>
+    UIElement? ScoreTrend()
+    {
+        var pts = ScoreHistory.Load().Take(10).Reverse().ToList();
+        if (pts.Count < 2) return null;
+        var sp = new StackPanel { Margin = new Thickness(6, 14, 6, 0) };
+        string delta = pts[^1].Score == pts[^2].Score ? Loc.T("ui.trend_same")
+            : Loc.T(pts[^1].Score > pts[^2].Score ? "ui.trend_up" : "ui.trend_down", Math.Abs(pts[^1].Score - pts[^2].Score));
+        sp.Children.Add(Text(Loc.T("ui.trend", pts.Count) + "  ·  " + delta, 12.5, null, "Muted"));
+        var bars = new Grid { Height = 34, Margin = new Thickness(0, 6, 0, 0) };
+        for (int i = 0; i < pts.Count; i++)
+        {
+            bars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            int s = pts[i].Score;
+            var b = new Border
+            {
+                Background = Theme.Br(s >= 85 ? "Ok" : s >= 60 ? "Warn" : "Bad"), CornerRadius = new CornerRadius(3, 3, 0, 0), Margin = new Thickness(2, 0, 2, 0),
+                VerticalAlignment = VerticalAlignment.Bottom, Height = Math.Max(3, 34 * s / 100.0), Opacity = i == pts.Count - 1 ? 1 : 0.55,
+                ToolTip = $"{pts[i].When:g} · {s}/100",
+            };
+            Grid.SetColumn(b, i); bars.Children.Add(b);
+        }
+        sp.Children.Add(bars);
+        return sp;
     }
 
     /// <summary>

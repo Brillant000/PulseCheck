@@ -51,7 +51,7 @@ public static class Fixes
         {
             "n.startup" => "ms-settings:startupapps",
             "n.proxy" => "ms-settings:network-proxy",
-            "n.updates" => "ms-settings:windowsupdate",
+            "n.updates" or "n.updates_pending" => "ms-settings:windowsupdate",
             "n.bloat" => "ms-settings:appsfeatures",
             "n.activation" => "ms-settings:activation",
             "n.defender" or "n.firewall" or "n.sigs" or "n.antivirus" => "windowsdefender:",

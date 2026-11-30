@@ -15,6 +15,9 @@ public sealed class AppSettings
     /// <summary>Measure the connection speed during the diagnostic (downloads about 10 MB). On unless turned off in Settings.</summary>
     public bool IncludeSpeed { get; set; } = true;
 
+    /// <summary>Diagnostic findings the user chose to ignore (a key per finding, see <see cref="Scanner.CheckKey"/>).</summary>
+    public List<string> IgnoredChecks { get; set; } = new();
+
     /// <summary>"startup", "daily" or "weekly" when the automatic check is on; null when it is off.</summary>
     public string? AutoCheck { get; set; }
 

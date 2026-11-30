@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## 1.7.3
+
+- **Diagnostic: reliability.** A crash that writes two events is counted once; harmless DCOM errors no longer inflate the error count and the real sources are listed; the error log is read per log (3000 each); only real disk faults count (a pulled USB drive does not); the time since the last restart ignores Windows Fast Startup; the processor load leaves out PulseCheck's own work and is read over 4 seconds.
+- **Third-party security products.** An active Norton, McAfee or other antivirus/firewall no longer makes Defender or the Windows firewall show as a failure.
+- **Precision.** Free disk space is judged on the percentage and the amount in GB; pending Windows updates are listed; startup programs are named; devices in error show their code; the quick speed estimate is labelled as such.
+- **Completeness.** Ignore a finding (and show it again), score trend over the last analyses, a plain-words reason under each warning, and the tests limited without administrator are listed.
+- 258 tests.
+
 ## 1.7.2
 
 - **Cleanup log.** After a cleanup, a text file lists every deleted file with its size (button "See what was deleted"); the last 10 are kept. Each category is also noted in the changes log.
@@ -82,5 +90,6 @@ Hardening release. No new feature: it fixes what a review and a bug hunt found.
 ## 1.0.0
 
 - First release: PC and network health check for new computers.
+
 
 

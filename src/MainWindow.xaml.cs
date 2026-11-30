@@ -13,6 +13,7 @@ namespace PulseCheck;
 public partial class MainWindow : Window
 {
     List<CheckResult> results = new();
+    List<CheckResult> rawResults = new();           // the scan as it came out, before the findings the user ignored are set aside
     HardwareInfo? hw;
     Usage usage = Usage.Gaming;
     bool solutions;
@@ -208,7 +209,9 @@ public partial class MainWindow : Window
         var scanner = new Scanner { Speed = SpeedBox.IsChecked == true };
         try
         {
-            results = await scanner.RunAsync(prog);
+            rawResults = await scanner.RunAsync(prog);
+            results = Scanner.ApplyIgnores(rawResults, AppSettings.Current.IgnoredChecks);
+            if (Arg("--screenshot") == null) ScoreHistory.Add(DateTime.Now, Scanner.Score(results));
             hw = scanner.Hardware;
             if (Arg("--profile") == null) { usage = HardwareProbe.GuessUsage(hw); SelectProfile(); }
         }
@@ -438,6 +441,16 @@ public partial class MainWindow : Window
         ResultsPanel.Children.Add(Card(list));
     }
 
+    /// <summary>Sets a finding aside (or brings it back): it stops counting in the score, and stays so at the next analyses.</summary>
+    void ToggleIgnore(CheckResult r)
+    {
+        var s = AppSettings.Current; var key = Scanner.CheckKey(r);
+        if (!s.IgnoredChecks.Remove(key)) s.IgnoredChecks.Add(key);
+        s.Save();
+        results = Scanner.ApplyIgnores(rawResults, s.IgnoredChecks);
+        Render();
+    }
+
     UIElement Row(CheckResult r, bool last)
     {
         var g = new Grid { Margin = new Thickness(16, 11, 16, 11) };
@@ -452,11 +465,27 @@ public partial class MainWindow : Window
         var detail = new StackPanel { Margin = new Thickness(0, 3, 0, 0) };
         detail.Children.Add(Text(r.Detail.Text, 13.5, null, "Muted"));
         if (r.Fix != null) detail.Children.Add(Text("→ " + r.Fix.Text, 12.5, null, "Fix", new Thickness(0, 4, 0, 0)));
+        string whyKey = "why." + r.Name.Key, why = Loc.T(whyKey);
+        if (r.Status is Status.Warn or Status.Fail && why != whyKey)
+            detail.Children.Add(Text("ⓘ  " + why, 12, null, "Muted", new Thickness(0, 4, 0, 0)));
         Grid.SetColumn(detail, 2);
 
         g.Children.Add(Badge(r.Status)); g.Children.Add(name); g.Children.Add(detail);
         var action = ActionFor(Fixes.ForCheck(r), Fixes.OpenTargetForCheck(r));
-        if (action != null) { Grid.SetColumn(action, 3); g.Children.Add(action); }
+        var side = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right };
+        if (action != null) side.Children.Add(action);
+        bool ignored = AppSettings.Current.IgnoredChecks.Contains(Scanner.CheckKey(r));
+        if (r.Status is Status.Warn or Status.Fail || ignored)
+        {
+            var ig = new Button
+            {
+                Content = Loc.T(ignored ? "ui.unignore" : "ui.ignore"), Style = (Style)FindResource("Btn"), FontSize = 11.5, Padding = new Thickness(10, 3, 10, 3),
+                Margin = new Thickness(12, 6, 0, 0), Opacity = 0.8, ToolTip = Loc.T("ui.ignore_tip"),
+            };
+            ig.Click += (_, _) => ToggleIgnore(r);
+            side.Children.Add(ig);
+        }
+        Grid.SetColumn(side, 3); g.Children.Add(side);
         return new Border { BorderBrush = Theme.Br("Line"), BorderThickness = new Thickness(0, 0, 0, last ? 0 : 1), Child = g };
     }
 

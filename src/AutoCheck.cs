@@ -57,7 +57,7 @@ public static class AutoCheck
         if (daily && !IsDue(DateTime.Now)) return null;
         Loc.Set(Loc.Detect());
         var scanner = new Scanner { Speed = false };      // no download in the background
-        var results = await scanner.RunAsync(new Progress<(int i, int n, string label)>());
+        var results = Scanner.ApplyIgnores(await scanner.RunAsync(new Progress<(int i, int n, string label)>()), AppSettings.Current.IgnoredChecks);
         var hw = scanner.Hardware;
         var usage = HardwareProbe.GuessUsage(hw);
         int score = Scanner.Score(results);
@@ -69,6 +69,7 @@ public static class AutoCheck
         File.WriteAllText(path, Report.Build(results, hw, usage), new UTF8Encoding(true));
         Prune();
         var entry = new Entry(path, now, score);
+        ScoreHistory.Add(now, score);
 
         if (notify)
         {

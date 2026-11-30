@@ -149,6 +149,128 @@ public class ToolsTests : IDisposable
         Assert.True(back.IncludeSpeed);
     }
 
+    static (string provider, int id, DateTime time) Ev(string p, int id, double minutesAgo) => (p, id, new DateTime(2026, 11, 30, 12, 0, 0).AddMinutes(-minutesAgo));
+
+    [Fact]
+    public void One_crash_that_writes_two_events_counts_once_and_two_crashes_count_twice()
+    {
+        var one = Scanner.Summarize(new[] { Ev("Microsoft-Windows-Kernel-Power", 41, 100), Ev("BugCheck", 1001, 99) });
+        Assert.Equal(1, one.Crashes);
+        var two = Scanner.Summarize(new[] { Ev("Microsoft-Windows-Kernel-Power", 41, 100), Ev("BugCheck", 1001, 99), Ev("Microsoft-Windows-Kernel-Power", 41, 5000) });
+        Assert.Equal(2, two.Crashes);
+    }
+
+    [Fact]
+    public void Harmless_DCOM_errors_are_set_aside_and_real_sources_are_listed()
+    {
+        var ev = Enumerable.Range(0, 250).Select(i => Ev("Microsoft-Windows-DistributedCOM", 10016, i)).ToList();
+        ev.AddRange(Enumerable.Range(0, 12).Select(i => Ev("rtwlane601", 5002, i)));
+        var s = Scanner.Summarize(ev);
+        Assert.Equal(12, s.Signal); Assert.Equal(250, s.Noise);
+        Assert.Contains("rtwlane601 ×12", s.Top); Assert.DoesNotContain("DistributedCOM", s.Top);
+    }
+
+    [Fact]
+    public void Only_real_disk_faults_count_and_a_pulled_USB_drive_does_not()
+    {
+        var s = Scanner.Summarize(new[] { Ev("disk", 157, 10), Ev("disk", 7, 20), Ev("Ntfs", 55, 30), Ev("volmgr", 46, 40), Ev("Ntfs", 98, 50) });
+        Assert.Equal(2, s.DiskFaults);
+    }
+
+    [Theory]
+    [InlineData(15, 300, Status.Ok)]        // 15 % of a 2 TB disk: plenty
+    [InlineData(10, 12, Status.Warn)]       // 12 GB left on a 120 GB disk
+    [InlineData(2, 4.6, Status.Fail)]       // the friend's C: drive
+    [InlineData(50, 4, Status.Fail)]        // under 5 GB is always a problem
+    [InlineData(25, 200, Status.Ok)]
+    [InlineData(8, 400, Status.Ok)]         // below 10 % of a huge disk, but still 400 GB free
+    [InlineData(8, 60, Status.Warn)]        // below 10 % and only 60 GB: worth a look, not yet critical
+    public void Disk_space_is_judged_on_the_percentage_and_the_real_amount(int pct, double gb, Status expected) => Assert.Equal(expected, Scanner.DiskStatus(pct, gb));
+
+    [Fact]
+    public void PulseCheck_does_not_blame_the_PC_for_its_own_processor_use()
+    {
+        Assert.Equal(20, Scanner.AdjustedLoad(35, 15));
+        Assert.Equal(0, Scanner.AdjustedLoad(10, 40));
+        Assert.Equal(35, Scanner.AdjustedLoad(35, -3));
+    }
+
+    [Theory]
+    [InlineData(397568u, true, true)]       // Windows Defender: on, up to date (the value read on a real PC)
+    [InlineData(266240u, true, true)]       // a third-party antivirus, on and up to date
+    [InlineData(262144u, false, true)]      // off
+    [InlineData(266256u, true, false)]      // on but out of date
+    public void The_security_center_state_tells_if_a_product_is_on_and_up_to_date(uint state, bool on, bool upToDate)
+    {
+        Assert.Equal(on, SecurityCenter.IsOn(state)); Assert.Equal(upToDate, SecurityCenter.IsUpToDate(state));
+    }
+
+    [Fact]
+    public void An_active_third_party_antivirus_is_recognised_and_Defender_is_not_counted_as_one()
+    {
+        var all = new[] { ("Windows Defender", 397568u), ("Norton Security", 266240u), ("Old AV", 262144u) };
+        var others = SecurityCenter.ActiveOthers(all);
+        Assert.Single(others); Assert.Equal("Norton Security", others[0].name);
+        Assert.Empty(SecurityCenter.ActiveOthers(new[] { ("Windows Defender", 397568u) }));
+    }
+
+    [Fact]
+    public void Ignored_findings_stop_counting_but_stay_visible_and_come_back_when_unignored()
+    {
+        var warn = new CheckResult("cat.system", new Msg("n.devices"), Status.Warn, new Msg("d.devices", 1, "BIRD UM1 (code 28)"), new Msg("f.devices"));
+        var fail = new CheckResult("cat.system", new Msg("n.crashes"), Status.Fail, new Msg("d.crashes", 1));
+        var all = new[] { warn, fail };
+        Assert.Equal(100 - 5 - 15, Scanner.Score(all));
+        var set = Scanner.ApplyIgnores(all, new[] { Scanner.CheckKey(warn) });
+        Assert.Equal(100 - 15, Scanner.Score(set));
+        Assert.Equal(Status.Info, set[0].Status); Assert.Null(set[0].Fix);
+        Assert.Equal(Status.Fail, set[1].Status);
+        Assert.Equal(100 - 5 - 15, Scanner.Score(Scanner.ApplyIgnores(all, Array.Empty<string>())));
+    }
+
+    [Fact]
+    public void Two_disks_with_the_same_problem_are_ignored_separately()
+    {
+        var c = new CheckResult("cat.storage", new Msg("n.diskspace", "C:"), Status.Fail, new Msg("d.diskspace", 4, 2));
+        var d = new CheckResult("cat.storage", new Msg("n.diskspace", "D:"), Status.Fail, new Msg("d.diskspace", 4, 2));
+        Assert.NotEqual(Scanner.CheckKey(c), Scanner.CheckKey(d));
+        var set = Scanner.ApplyIgnores(new[] { c, d }, new[] { Scanner.CheckKey(c) });
+        Assert.Equal(Status.Info, set[0].Status); Assert.Equal(Status.Fail, set[1].Status);
+    }
+
+    [Fact]
+    public void The_score_history_keeps_the_latest_points_and_ignores_a_double_entry()
+    {
+        var old = ScoreHistory.FilePath; ScoreHistory.FilePath = Path.Combine(Path.GetDirectoryName(dir)!, "scores.json");
+        try
+        {
+            var t = new DateTime(2026, 11, 30, 12, 0, 0);
+            ScoreHistory.Add(t, 80); ScoreHistory.Add(t.AddSeconds(20), 81);          // the same analysis twice: one point
+            ScoreHistory.Add(t.AddMinutes(10), 90);
+            var l = ScoreHistory.Load();
+            Assert.Equal(2, l.Count); Assert.Equal(90, l[0].Score); Assert.Equal(80, l[1].Score);
+            for (int i = 0; i < 40; i++) ScoreHistory.Add(t.AddHours(1 + i), 50 + i % 40);
+            Assert.Equal(ScoreHistory.Keep, ScoreHistory.Load().Count);
+        }
+        finally { ScoreHistory.FilePath = old; }
+    }
+
+    [Theory] [InlineData("en")] [InlineData("fr")] [InlineData("es")] [InlineData("de")]
+    public void The_diagnostic_texts_exist_in_every_language_with_the_same_placeholders(string code)
+    {
+        var keys = new[] { "ui.ignore", "ui.unignore", "ui.ignore_tip", "ui.trend", "ui.trend_same", "ui.trend_up", "ui.trend_down", "n.limited", "d.limited",
+            "d.code", "d.av_other", "d.av_other_old", "d.fw_other", "n.updates_pending", "d.nopending", "d.pending", "f.pending", "d.ignored", "d.startup",
+            "why.n.startup", "why.n.diskspace", "why.n.cpuload", "why.n.ramuse", "why.n.uptime", "why.n.reboot", "why.n.devices", "why.n.events", "why.n.crashes",
+            "why.n.diskerrors", "why.n.defender", "why.n.sigs", "why.n.firewall", "why.n.updates_pending", "why.n.xmp", "why.n.wifi", "why.n.ping", "why.n.proxy", "why.n.secureboot" };
+        foreach (var k in keys)
+        {
+            Loc.Set(code); var s = Loc.T(k); Assert.NotEqual(k, s);
+            Loc.Set("en"); var en = Loc.T(k);
+            Assert.Equal(Regex.Matches(en, @"\{\d\}").Count, Regex.Matches(s, @"\{\d\}").Count);
+        }
+        Loc.Set("en");
+    }
+
     [Fact]
     public void A_category_that_must_be_skipped_is_left_untouched()
     {
