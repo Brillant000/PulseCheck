@@ -1,4 +1,10 @@
-# Changelog
+﻿# Changelog
+
+## 1.7.2
+
+- **Cleanup log.** After a cleanup, a text file lists every deleted file with its size (button "See what was deleted"); the last 10 are kept. Each category is also noted in the changes log.
+- **Go Premium screen** above Settings: the offer (4.99 EUR per month, 30-day free trial, no commitment), what Premium adds (Improvements and Speedtest tabs) and what stays free. The button reads "Coming soon" until the subscription exists.
+- 220 tests.
 
 ## 1.7.1
 
@@ -74,3 +80,4 @@ Hardening release. No new feature: it fixes what a review and a bug hunt found.
 ## 1.0.0
 
 - First release: PC and network health check for new computers.
+

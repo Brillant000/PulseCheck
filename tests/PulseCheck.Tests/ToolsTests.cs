@@ -56,6 +56,41 @@ public class ToolsTests : IDisposable
     }
 
     [Fact]
+    public void The_cleanup_log_lists_every_deleted_file_with_its_size()
+    {
+        File_("a.tmp", 2048, 10); File_(@"sub\b.log", 100, 10); File_("keep.jpg", 500, 10);
+        var seen = new System.Collections.Generic.List<(string category, string path, long bytes)>();
+        var c = new CleanCategory { Id = "t", Roots = { dir }, MinAge = TimeSpan.FromDays(1), ProtectUserFiles = true };
+        c.Clean((p, b) => seen.Add(("Temp", p, b)));
+        Assert.Equal(2, seen.Count);
+        var logDir = Path.Combine(Path.GetDirectoryName(dir)!, "logs"); var old = CleanLog.Dir; CleanLog.Dir = logDir;
+        try
+        {
+            var file = CleanLog.Write(DateTime.Now, seen, "Header");
+            Assert.NotNull(file);
+            var text = File.ReadAllText(file!);
+            Assert.Contains("a.tmp", text); Assert.Contains(@"sub\b.log", text); Assert.DoesNotContain("keep.jpg", text);
+            Assert.Contains("Total: 2", text);
+        }
+        finally { CleanLog.Dir = old; }
+    }
+
+    [Theory] [InlineData("en")] [InlineData("fr")] [InlineData("es")] [InlineData("de")]
+    public void The_premium_screen_and_cleanup_log_texts_exist_in_every_language(string code)
+    {
+        var keys = new[] { "ui.premium", "pr.title", "pr.sub", "pr.offer", "pr.price", "pr.chip_trial", "pr.chip_free", "pr.chip_cancel", "pr.adv_title", "pr.free_title",
+            "pr.a1", "pr.a1_d", "pr.a2", "pr.a2_d", "pr.a3", "pr.a3_d", "pr.f1", "pr.f1_d", "pr.f2", "pr.f2_d", "pr.f3", "pr.f3_d", "pr.btn_start", "pr.btn_soon", "pr.soon_note",
+            "pr.subscribed", "cl.log_btn", "cl.log_title" };
+        foreach (var k in keys)
+        {
+            Loc.Set(code); Assert.NotEqual(k, Loc.T(k));
+            Loc.Set("en"); var en = Loc.T(k); Loc.Set(code);
+            Assert.Equal(Regex.Matches(en, @"\{\d\}").Count, Regex.Matches(Loc.T(k), @"\{\d\}").Count);
+        }
+        Loc.Set("en");
+    }
+
+    [Fact]
     public void A_category_that_must_be_skipped_is_left_untouched()
     {
         File_("old.tmp", 100, 30);

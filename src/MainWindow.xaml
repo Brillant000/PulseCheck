@@ -182,9 +182,12 @@
             </WrapPanel>
         </DockPanel>
 
-        <Border Grid.Row="2" Grid.RowSpan="3" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,18,0" Width="178"
+        <Border Grid.Row="2" Grid.RowSpan="3" Grid.Column="0" VerticalAlignment="Stretch" Margin="0,2,18,6" Width="178"
                 Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="6">
-            <StackPanel x:Name="ViewPanel" Orientation="Vertical"/>
+            <DockPanel LastChildFill="True">
+                <StackPanel x:Name="SettingsHost" DockPanel.Dock="Bottom" Orientation="Vertical"/>
+                <StackPanel x:Name="ViewPanel" Orientation="Vertical"/>
+            </DockPanel>
         </Border>
 
         <WrapPanel Grid.Row="2" Grid.Column="1" Margin="0,2,0,6">

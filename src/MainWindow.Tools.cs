@@ -15,6 +15,7 @@ public partial class MainWindow
     readonly HashSet<string> cleanOff = new() { "recycle" };   // categories not ticked: the Recycle Bin is never emptied unless the user ticks it
     bool cleanScanned, cleanBusy;
     long? cleanFreed;
+    string? cleanLog;
 
     bool CleanUsable(CleanCategory c) => !c.NeedsAdmin || Scanner.IsAdmin;
 
@@ -37,7 +38,20 @@ public partial class MainWindow
             Loc.T("cl.confirm_title"), MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (ask != MessageBoxResult.Yes) return;
         cleanBusy = true; Render();
-        long freed = await Task.Run(() => chosen.Sum(c => c.Clean()));
+        var items = new List<(string category, string path, long bytes)>();
+        var when = DateTime.Now;
+        long freed = await Task.Run(() =>
+        {
+            long sum = 0;
+            foreach (var c in chosen)
+            {
+                long before = items.Count, got = c.Clean((p, b) => { lock (items) items.Add((Loc.T(c.NameKey), p, b)); });
+                sum += got;
+                FixLog.Write("CLEAN", c.Id, $"{items.Count - before} / {DiskCleanup.FormatSize(got)}");
+            }
+            return sum;
+        });
+        cleanLog = CleanLog.Write(when, items, Loc.T("cl.log_title", when.ToString("g")));
         cleanFreed = freed; cleanBusy = false; cleanScanned = false;
         await ScanCleanAsync();
         cleanFreed = freed; if (toolView == "clean") Render();
@@ -87,6 +101,12 @@ public partial class MainWindow
         ResultsPanel.Children.Add(bar);
         if (cleanBusy) ResultsPanel.Children.Add(Text(Loc.T("cl.working"), 12.5, null, "Muted", new Thickness(2, 0, 0, 0)));
         if (cleanFreed is long f) ResultsPanel.Children.Add(Text(Loc.T("cl.done", DiskCleanup.FormatSize(f)), 14, FontWeights.SemiBold, "Ok", new Thickness(2, 4, 0, 0)));
+        if (cleanFreed != null && cleanLog is string lg && File.Exists(lg))
+        {
+            var open = new Button { Style = (Style)FindResource("Btn"), Content = Loc.T("cl.log_btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+            open.Click += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(lg) { UseShellExecute = true }); } catch { } };
+            ResultsPanel.Children.Add(open);
+        }
         if (!Scanner.IsAdmin) ResultsPanel.Children.Add(Text(Loc.T("cl.admin_hint"), 12.5, null, "Muted", new Thickness(2, 10, 0, 0)));
     }
 

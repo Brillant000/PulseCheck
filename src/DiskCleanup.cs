@@ -93,14 +93,20 @@ public sealed class CleanCategory
     }
 
     /// <summary>Deletes what <see cref="Scan"/> found. Returns the bytes freed; files in use are skipped.</summary>
-    public long Clean()
+    public long Clean(Action<string, long>? deleted = null)
     {
-        if (RecycleBin) { var before = Native.RecycleBinSize(); return Native.EmptyRecycleBin() ? before.Bytes : 0; }
+        if (RecycleBin)
+        {
+            var before = Native.RecycleBinSize();
+            if (!Native.EmptyRecycleBin()) return 0;
+            deleted?.Invoke($"<{before.Files}>", before.Bytes);       // the Recycle Bin is emptied by Windows: only the item count is known
+            return before.Bytes;
+        }
         long freed = 0;
         foreach (var f in Old().ToList())
         {
             long len = 0;
-            try { len = f.Length; f.IsReadOnly = false; f.Delete(); freed += len; } catch { /* in use or protected: leave it */ }
+            try { len = f.Length; f.IsReadOnly = false; f.Delete(); freed += len; deleted?.Invoke(f.FullName, len); } catch { /* in use or protected: leave it */ }
         }
         // only folders that were emptied by the cleanup and are themselves old; never in a pattern-limited category (e.g. the Explorer folder)
         if (FilePatterns.Length == 0 && SkipIf?.Invoke() != true)
@@ -118,6 +124,36 @@ public sealed class CleanCategory
                 && Directory.GetLastWriteTime(dir) < cutoff && !Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir);
         }
         catch { }
+    }
+}
+
+/// <summary>A text file listing everything a cleanup deleted, so the result can be checked afterwards. The last 10 are kept.</summary>
+public static class CleanLog
+{
+    public static string Dir { get; set; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PulseCheck", "cleanup-logs");
+
+    /// <summary>Writes the log and returns its path (null when it cannot be written).</summary>
+    public static string? Write(DateTime when, IReadOnlyList<(string category, string path, long bytes)> items, string header)
+    {
+        try
+        {
+            Directory.CreateDirectory(Dir);
+            var file = Path.Combine(Dir, $"cleanup-{when:yyyyMMdd-HHmmss}.txt");
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine(header).AppendLine();
+            foreach (var g in items.GroupBy(i => i.category))
+            {
+                sb.AppendLine($"== {g.Key}: {g.Count()} / {DiskCleanup.FormatSize(g.Sum(i => i.bytes))}");
+                foreach (var i in g.OrderBy(i => i.path, StringComparer.OrdinalIgnoreCase)) sb.AppendLine($"{DiskCleanup.FormatSize(i.bytes),10}  {i.path}");
+                sb.AppendLine();
+            }
+            sb.AppendLine($"== Total: {items.Count} / {DiskCleanup.FormatSize(items.Sum(i => i.bytes))}");
+            File.WriteAllText(file, sb.ToString(), new System.Text.UTF8Encoding(true));
+            foreach (var old in new DirectoryInfo(Dir).GetFiles("cleanup-*.txt").OrderByDescending(f => f.Name).Skip(10)) { try { old.Delete(); } catch { } }
+            return file;
+        }
+        catch { return null; }
     }
 }
 

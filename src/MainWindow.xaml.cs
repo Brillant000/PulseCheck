@@ -43,7 +43,7 @@ public partial class MainWindow : Window
         autoView = Arg("--view") == "auto";
         settingsView = Arg("--view") == "settings";
         speedView = Arg("--view") == "speed";
-        toolView = Arg("--view") is "clean" or "drivers" ? Arg("--view") : null;
+        toolView = Arg("--view") is "clean" or "drivers" or "premium" ? Arg("--view") : null;
         if (Has("--paywall-preview"))   // documentation only: shows the trial-ended screen without saving anything
         {
             Licensing.EnabledOverride = true; AppSettings.Current.TrialStartUtc = DateTime.UtcNow.AddDays(-40); license = LicenseState.Locked;
@@ -127,8 +127,12 @@ public partial class MainWindow : Window
         viewClean = Seg("view", toolView == "clean", () => Go(false, false, false, false, "clean"), "Nav");
         viewDrivers = Seg("view", toolView == "drivers", () => Go(false, false, false, false, "drivers"), "Nav");
         viewSettings = Seg("view", settingsView, () => Go(false, false, false, true), "Nav");
-        viewSettings.Margin = new Thickness(0, 16, 0, 0);
-        foreach (var v in new[] { viewScan, viewDrivers, viewAuto, viewSpeed, viewClean, viewSol, viewSettings }) ViewPanel.Children.Add(v);
+        viewSettings.Margin = new Thickness(0);
+        viewPremium = Seg("view", toolView == "premium", () => Go(false, false, false, false, "premium"), "Nav");
+        viewPremium.Margin = new Thickness(0, 0, 0, 2);
+        foreach (var v in new[] { viewScan, viewDrivers, viewAuto, viewSpeed, viewClean, viewSol }) ViewPanel.Children.Add(v);
+        SettingsHost.Children.Add(viewPremium);           // "Go Premium" just above Settings, which sits at the bottom of the menu
+        SettingsHost.Children.Add(viewSettings);
     }
 
     void BuildProfilePanel()
@@ -167,6 +171,7 @@ public partial class MainWindow : Window
         if (viewSol != null) viewSol.Content = NavContent("", Loc.T("a.ui.tab_adv"));
         if (viewAuto != null) viewAuto.Content = AutoTabContent();
         if (viewSpeed != null) viewSpeed.Content = NavContent("", Loc.T("ui.speedtest"));
+        if (viewPremium != null) viewPremium.Content = NavContent("", Loc.T("ui.premium"));
         if (viewClean != null) viewClean.Content = NavContent("", Loc.T("ui.clean"));
         if (viewDrivers != null) viewDrivers.Content = NavContent("", Loc.T("ui.drivers"));
         if (viewSettings != null) viewSettings.Content = NavContent("", Loc.T("ui.settings"));
@@ -292,6 +297,7 @@ public partial class MainWindow : Window
         if (speedView) { RenderSpeed(); return; }
         if (toolView == "clean") { RenderClean(); return; }
         if (toolView == "drivers") { RenderDrivers(); return; }
+        if (toolView == "premium") { RenderPremium(); return; }
         if (settingsView) { RenderSettings(); return; }
         ResultsPanel.Children.Add(Hero());
         RenderDiagnostic();
