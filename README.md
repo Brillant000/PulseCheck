@@ -12,7 +12,7 @@ Run it the day you unbox a PC, before the return window closes, or any time some
 | Area | Checks |
 |---|---|
 | **Hardware** | CPU, memory, graphics, drives, display resolution and refresh rate, BIOS and serial number |
-| **New-PC checks** | Windows activation, memory speed and channels (XMP/EXPO), battery wear, preinstalled extras, drive type and health |
+| **Setup and settings** | Windows activation, memory speed and channels (XMP/EXPO), battery wear, preinstalled extras, drive type and health |
 | **Health and security** | CPU and memory load, free space, drive health, drivers in error, startup programs, Defender, firewall, Secure Boot, TPM, Windows updates, crashes and disk errors |
 | **Network** | Router, ping, packet loss, jitter, Wi-Fi signal, DNS, web access, proxy and VPN, optional speed test, and a verdict on *where* the connection fails (PC, router, provider or DNS) |
 

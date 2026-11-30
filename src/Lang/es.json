@@ -1,6 +1,6 @@
 {
   "cat.specs": "Hardware y especificaciones",
-  "cat.newpc": "Comprobaciones de PC nuevo",
+  "cat.newpc": "Configuración y ajustes",
   "cat.system": "Estado del sistema",
   "cat.storage": "Almacenamiento",
   "cat.security": "Seguridad y actualizaciones",
@@ -128,7 +128,7 @@
   "ui.tile_system": "Sistema y almacenamiento",
   "ui.tile_security": "Seguridad",
   "ui.tile_network": "Red",
-  "ui.tile_newpc": "Comprobaciones de PC nuevo",
+  "ui.tile_newpc": "Configuración y ajustes",
   "ui.tile_ok": "Todo bien",
   "ui.tile_n": "{0} por revisar",
   "ac.tab": "Control auto",

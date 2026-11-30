@@ -1,6 +1,6 @@
 {
   "cat.specs": "Matériel et caractéristiques",
-  "cat.newpc": "Contrôles PC neuf",
+  "cat.newpc": "Configuration et réglages",
   "cat.system": "Santé du système",
   "cat.storage": "Stockage",
   "cat.security": "Sécurité et mises à jour",
@@ -128,7 +128,7 @@
   "ui.tile_system": "Système et stockage",
   "ui.tile_security": "Sécurité",
   "ui.tile_network": "Réseau",
-  "ui.tile_newpc": "Contrôles PC neuf",
+  "ui.tile_newpc": "Configuration et réglages",
   "ui.tile_ok": "Tout est bon",
   "ui.tile_n": "{0} à vérifier",
   "ac.tab": "Contrôle auto",

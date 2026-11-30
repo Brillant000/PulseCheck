@@ -1,6 +1,6 @@
 {
   "cat.specs": "Hardware und Spezifikationen",
-  "cat.newpc": "Prüfungen für neue PCs",
+  "cat.newpc": "Konfiguration und Einstellungen",
   "cat.system": "Systemzustand",
   "cat.storage": "Speicher",
   "cat.security": "Sicherheit und Updates",
@@ -128,7 +128,7 @@
   "ui.tile_system": "System und Speicher",
   "ui.tile_security": "Sicherheit",
   "ui.tile_network": "Netzwerk",
-  "ui.tile_newpc": "Prüfungen für neue PCs",
+  "ui.tile_newpc": "Konfiguration und Einstellungen",
   "ui.tile_ok": "Alles in Ordnung",
   "ui.tile_n": "{0} zu prüfen",
   "ac.tab": "Auto-Prüfung",

@@ -1,6 +1,6 @@
 {
   "cat.specs": "Hardware & specifications",
-  "cat.newpc": "New-PC checks",
+  "cat.newpc": "Setup and settings",
   "cat.system": "System health",
   "cat.storage": "Storage",
   "cat.security": "Security & updates",
@@ -128,7 +128,7 @@
   "ui.tile_system": "System and storage",
   "ui.tile_security": "Security",
   "ui.tile_network": "Network",
-  "ui.tile_newpc": "New-PC checks",
+  "ui.tile_newpc": "Setup and settings",
   "ui.tile_ok": "All good",
   "ui.tile_n": "{0} to check",
   "ac.tab": "Auto check",
