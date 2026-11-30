@@ -12,6 +12,9 @@ public sealed class AppSettings
     /// <summary>Relaunch PulseCheck with administrator rights when it is opened by hand, for fuller results.</summary>
     public bool AlwaysAdmin { get; set; }
 
+    /// <summary>Measure the connection speed during the diagnostic (downloads about 10 MB). On unless turned off in Settings.</summary>
+    public bool IncludeSpeed { get; set; } = true;
+
     /// <summary>"startup", "daily" or "weekly" when the automatic check is on; null when it is off.</summary>
     public string? AutoCheck { get; set; }
 

@@ -54,7 +54,7 @@ public partial class MainWindow : Window
         BuildViewPanel();
         BuildProfilePanel();
         ApplyTheme();
-        if (Scanner.IsAdmin) AdminBtn.Visibility = Visibility.Collapsed;
+        SpeedBox.IsChecked = AppSettings.Current.IncludeSpeed;
         ApplyLanguage();
         Render();
         if (Arg("--screenshot") == null && AutoOn && autoFreq is { } keep) _ = Task.Run(() => { if (AutoSchedule.NeedsRefresh()) AutoSchedule.Install(keep, removeOnFailure: false); });
@@ -153,6 +153,19 @@ public partial class MainWindow : Window
     {
         foreach (var k in Theme.Keys) Resources[k] = Theme.Br(k);
         Ring.InvalidateVisual();
+        UpdateAdminChip();
+    }
+
+    /// <summary>The pill at the top right: green and informative as administrator, amber and clickable when the PC is checked with limited rights.</summary>
+    void UpdateAdminChip()
+    {
+        if (AdminBtn == null) return;
+        bool admin = Scanner.IsAdmin;
+        AdminBtn.Content = admin ? "✓  " + Loc.T("ui.admin_on") : "🛡  " + Loc.T("ui.admin_limited");
+        AdminBtn.BorderBrush = Theme.Br(admin ? "Ok" : "Warn");
+        AdminBtn.Foreground = Theme.Br(admin ? "Ok" : "Warn");
+        AdminBtn.IsHitTestVisible = !admin;
+        AdminBtn.Cursor = admin ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.Hand;
     }
 
     void ApplyLanguage()
@@ -162,8 +175,7 @@ public partial class MainWindow : Window
         SpeedBox.Content = Loc.T("ui.speed");
         SaveBtn.Content = Loc.T("ui.save");
         CopyBtn.Content = Loc.T("ui.copy");
-        ScreenBtn.Content = Loc.T("ui.screentest");
-        AdminBtn.Content = Loc.T("ui.admin");
+        UpdateAdminChip();
         ScoreLabel.Text = Loc.T("ui.score");
         ThemeBtn.ToolTip = Loc.T("ui.theme");
         LangBtn.Content = NavContent("", Loc.T("ui.language"));

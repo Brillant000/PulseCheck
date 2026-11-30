@@ -80,7 +80,7 @@ public class ToolsTests : IDisposable
     {
         var keys = new[] { "ui.premium", "pr.title", "pr.sub", "pr.offer", "pr.price", "pr.chip_trial", "pr.chip_free", "pr.chip_cancel", "pr.adv_title", "pr.free_title",
             "pr.a1", "pr.a1_d", "pr.a2", "pr.a2_d", "pr.a3", "pr.a3_d", "pr.f1", "pr.f1_d", "pr.f2", "pr.f2_d", "pr.f3", "pr.f3_d", "pr.btn_start", "pr.btn_soon", "pr.soon_note",
-            "pr.subscribed", "cl.log_btn", "cl.log_title" };
+            "pr.subscribed", "cl.log_btn", "cl.log_title", "ui.admin_on", "ui.admin_limited", "st.speed.title", "st.speed.desc" };
         foreach (var k in keys)
         {
             Loc.Set(code); Assert.NotEqual(k, Loc.T(k));
@@ -88,6 +88,65 @@ public class ToolsTests : IDisposable
             Assert.Equal(Regex.Matches(en, @"\{\d\}").Count, Regex.Matches(Loc.T(k), @"\{\d\}").Count);
         }
         Loc.Set("en");
+    }
+
+    [Fact]
+    public void A_fast_stable_connection_is_very_good_and_a_weak_upload_is_flagged_for_calls()
+    {
+        var v = SpeedAdvice.Evaluate(91, 43, 4, 3);
+        Assert.Equal(SpeedLevel.Great, v.Level); Assert.Equal(10, v.Score); Assert.Null(v.TipKey);
+        var slowUp = SpeedAdvice.Evaluate(91, 6, 4, 3);                   // 6 Mb/s up: just above the 5 needed for a group call
+        Assert.Equal(SpeedLevel.Tight, slowUp.Level); Assert.Equal("sp.tip_calls", slowUp.TipKey);
+        Assert.Equal(SpeedLevel.Tight, slowUp.Rows.Single(r => r.NameKey == "sp.u_call").Level);
+    }
+
+    [Fact]
+    public void A_high_jitter_or_ping_hurts_gaming_and_suggests_a_cable()
+    {
+        var v = SpeedAdvice.Evaluate(200, 50, 20, 80);                    // jitter 80 ms: far above the 30 ms limit
+        Assert.Equal(SpeedLevel.Bad, v.Rows.Single(r => r.NameKey == "sp.u_game").Level);
+        Assert.Equal("sp.tip_wifi", v.TipKey);
+        Assert.Equal(SpeedLevel.Bad, v.Level);
+    }
+
+    [Fact]
+    public void A_very_slow_line_is_bad_for_4K_and_the_score_is_low()
+    {
+        var v = SpeedAdvice.Evaluate(3, 1, 80, 10);
+        Assert.Equal(SpeedLevel.Bad, v.Level);
+        Assert.True(v.Score <= 3);
+        Assert.Equal("sp.tip_wifi", v.TipKey);                            // the slow ping comes first
+    }
+
+    [Theory]
+    [InlineData(0.4, "< 1 s")] [InlineData(12.4, "12 s")] [InlineData(179, "3 min")] [InlineData(30, "30 s")] [InlineData(3900, "1 h 05")] [InlineData(double.PositiveInfinity, "–")]
+    public void Durations_read_the_same_in_every_language(double seconds, string expected) => Assert.Equal(expected, SpeedAdvice.Duration(seconds));
+
+    [Fact]
+    public void A_2GB_film_at_91_megabits_takes_about_3_minutes()
+        => Assert.Equal("3 min", SpeedAdvice.Duration(SpeedAdvice.Seconds(91.3, 2048)));
+
+    [Theory] [InlineData("en")] [InlineData("fr")] [InlineData("es")] [InlineData("de")]
+    public void The_speed_advice_texts_exist_in_every_language_with_the_same_placeholders(string code)
+    {
+        var keys = new[] { "sp.score", "sp.mark_hint", "sp.v_great", "sp.v_good", "sp.v_tight", "sp.v_bad", "sp.v_d_great", "sp.v_d_weak", "sp.v_d_bad", "sp.eg_down", "sp.eg_up",
+            "sp.u_web", "sp.u_4k", "sp.u_game", "sp.u_call", "sp.l_great", "sp.l_good", "sp.l_tight", "sp.l_bad", "sp.need_mbps", "sp.need_ping", "sp.times",
+            "sp.tip_title", "sp.tip_wifi", "sp.tip_slow", "sp.tip_calls", "sp.thresholds", "sp.hist_best", "sp.hist_n", "sp.last_at" };
+        foreach (var k in keys)
+        {
+            Loc.Set(code); var s = Loc.T(k); Assert.NotEqual(k, s);
+            Loc.Set("en"); var en = Loc.T(k);
+            Assert.Equal(Regex.Matches(en, @"\{\d\}").Count, Regex.Matches(s, @"\{\d\}").Count);
+        }
+        Loc.Set("en");
+    }
+
+    [Fact]
+    public void The_speed_test_is_included_in_the_analysis_unless_the_user_turns_it_off()
+    {
+        Assert.True(new AppSettings().IncludeSpeed);
+        var back = System.Text.Json.JsonSerializer.Deserialize<AppSettings>("{\"LaunchAtStartup\":true}")!;   // a settings file from an older version
+        Assert.True(back.IncludeSpeed);
     }
 
     [Fact]

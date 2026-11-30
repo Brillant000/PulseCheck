@@ -34,6 +34,7 @@ public partial class MainWindow
             var t1 = Text(Loc.T("ui.welcome_title"), 20, FontWeights.SemiBold, "Ink", new Thickness(0, 12, 0, 0)); t1.TextAlignment = TextAlignment.Center;
             var t2 = Text(Loc.T("ui.welcome"), 13.5, null, "Muted", new Thickness(8, 8, 8, 0)); t2.TextAlignment = TextAlignment.Center;
             col.Children.Add(t1); col.Children.Add(t2);
+            col.Children.Add(ActionRow(scanned: false, secondaryScan: false));
         }
         else
         {
@@ -53,11 +54,29 @@ public partial class MainWindow
             var grid = new UniformGrid { Columns = 2 };
             foreach (var (title, cats) in Tiles) grid.Children.Add(Tile(title, cats));
             col.Children.Add(grid);
+            col.Children.Add(ActionRow(scanned: true, secondaryScan: batch > 0));
         }
 
         var card = Card(col);
         card.CornerRadius = new CornerRadius(16);
         return card;
+    }
+
+    /// <summary>
+    /// Analyze, Report and Copy live in the Diagnostic card, under the score. The three buttons are created once (the scan code enables
+    /// and disables them), so each time the card is rebuilt they are moved into the new one.
+    /// </summary>
+    UIElement ActionRow(bool scanned, bool secondaryScan)
+    {
+        var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) };
+        // one main button per screen: "Fix everything" when it is shown, otherwise Analyze
+        ScanBtn.Style = (Style)FindResource(secondaryScan ? "Btn" : "Primary");
+        foreach (var b in scanned ? new[] { ScanBtn, SaveBtn, CopyBtn } : new[] { ScanBtn })
+        {
+            (VisualTreeHelper.GetParent(b) as Panel)?.Children.Remove(b);
+            row.Children.Add(b);
+        }
+        return row;
     }
 
     Border Tile(string titleKey, string[] cats)

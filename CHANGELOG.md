@@ -4,7 +4,9 @@
 
 - **Cleanup log.** After a cleanup, a text file lists every deleted file with its size (button "See what was deleted"); the last 10 are kept. Each category is also noted in the changes log.
 - **Go Premium screen** above Settings: the offer (4.99 EUR per month, 30-day free trial, no commitment), what Premium adds (Improvements and Speedtest tabs) and what stays free. The button reads "Coming soon" until the subscription exists.
-- 220 tests.
+- **Speedtest explained in plain words:** a mark out of 10, a verdict, and for each use (browsing, 4K, online gaming, group video calls) the minimum it asks for against what you have, with a tip when something is tight and the last five tests as bars. The tab opens on your last test. Latency and jitter are now "Responsiveness (ping)" and "Stability (jitter)".
+- **Top bar simplified.** Analyze, Report and Copy moved into the Diagnostic card under the score; the top right keeps an administrator pill (green when administrator, amber and clickable in limited mode), Languages and the theme. The speed test option and the screen test moved to Settings.
+- 235 tests.
 
 ## 1.7.1
 
@@ -80,4 +82,5 @@ Hardening release. No new feature: it fixes what a review and a bug hunt found.
 ## 1.0.0
 
 - First release: PC and network health check for new computers.
+
 
