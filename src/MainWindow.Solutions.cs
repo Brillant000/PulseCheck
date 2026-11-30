@@ -1,11 +1,11 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
 namespace PulseCheck;
 
-/// <summary>Top of the Solutions tab: the best upgrade for this usage and why, then the four parts at a glance.</summary>
+/// <summary>Top of the Improvements tab: the best upgrade for this usage and why, then the four parts at a glance.</summary>
 public partial class MainWindow
 {
     static readonly (Part part, string title)[] PartTitles =

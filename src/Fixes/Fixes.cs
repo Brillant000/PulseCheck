@@ -184,7 +184,7 @@ public sealed class RefreshFix : Fix
 public sealed class CleanTempFix : Fix
 {
     public string TempDir = DefaultTempDir();
-    public TimeSpan MinAge = TimeSpan.FromDays(1);
+    public TimeSpan MinAge = TimeSpan.FromDays(3);
     /// <summary>The preview stops counting after this many files, so the dialog never freezes on a huge folder.</summary>
     public int PreviewFileLimit = 20000;
     public override string Id => "cleantemp";
@@ -236,6 +236,8 @@ public sealed class CleanTempFix : Fix
             foreach (var f in files)
             {
                 if (IsReparsePoint(f)) continue;
+                // pictures, videos, documents, archives and programs are never deleted, however old (see CleanCategory)
+                if (CleanCategory.ProtectedExtensions.Contains(Path.GetExtension(f))) continue;
                 FileInfo? fi = null;
                 try { fi = new FileInfo(f); } catch { }
                 if (fi != null && fi.LastWriteTime < cutoff && fi.LastAccessTime < cutoff) yield return fi;

@@ -90,7 +90,7 @@
   "ui.save": "Enregistrer le rapport", "ui.screentest": "Test d'écran", "ui.admin": "Lancer en administrateur",
   "ui.score": "Score santé", "ui.problems": "Problèmes", "ui.warnings": "Avertissements", "ui.ok": "OK",
   "ui.welcome_title": "Prêt à analyser votre PC",
-  "ui.welcome": "Cliquez sur « Analyser mon PC ». L'analyse dure environ une minute. Vous venez d'acheter un ordinateur ? Regardez la section « Contrôles PC neuf » : elle révèle batterie usée, mémoire lente, logiciels préinstallés indésirables et problèmes d'activation. Utilisez ensuite « Test d'écran » pour chercher des pixels morts.",
+  "ui.welcome": "Cliquez sur « Analyser mon PC ». L'analyse dure environ une minute. Vous venez d'acheter un ordinateur ? Regardez la section « Configuration et réglages » : elle révèle batterie usée, mémoire lente, logiciels préinstallés indésirables et problèmes d'activation. Le « Test d'écran » (dans Paramètres) cherche ensuite les pixels morts.",
   "ui.screentest_hint": "Test de pixels morts. Cliquez ou appuyez sur une touche pour la couleur suivante. Échap pour quitter.",
   "ac.title": "Contrôle automatique", "ac.new": "NOUVEAU", "ac.on": "ACTIVÉ",
   "ac.desc": "PulseCheck vérifie votre PC tout seul, en arrière-plan, à la fréquence de votre choix (à chaque démarrage, chaque jour ou chaque semaine). Vous recevez une notification avec le score et un rapport complet est enregistré. Aucune fenêtre, rien n'est envoyé hors de votre PC.",
@@ -246,7 +246,7 @@
   "sp.privacy": "Le test échange des données aléatoires avec les serveurs de Cloudflare (speed.cloudflare.com). Aucune information personnelle n'est envoyée.",
   "sp.err": "Le test n'a pas pu aboutir : {0}. Vérifiez votre connexion.",
   "sp.cancelled": "Test annulé",
-  "ui.privacy": "100 % local : rien n'est envoyé, hormis les tests réseau (ping, DNS, une petite requête web, test de débit).",
+  "ui.privacy": "100 % local : rien n'est envoyé, hormis les tests réseau (ping, DNS, une petite requête web, test de débit) et, à votre demande, la recherche de pilotes (Windows Update).",
   "ui.not_admin": "Pas en administrateur : quelques tests sont limités.",
   "ui.report_title": "Rapport PulseCheck",
   "ui.attention": "À surveiller", "ui.allgood": "Rien à signaler. Ce PC semble en bonne santé.", "ui.copy": "Copier le résumé", "ui.copied": "Copié", "ui.theme": "Basculer thème clair / sombre"

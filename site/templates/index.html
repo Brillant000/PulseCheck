@@ -47,7 +47,7 @@
     <h2 id="shot-h">{{shot.h2}}</h2>
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="{{root}}shots/app-{{lang}}-dark.png">
-      <img src="{{root}}shots/app-{{lang}}-light.png" alt="{{shot.alt}}" width="860" height="732" loading="lazy">
+      <img src="{{root}}shots/app-{{lang}}-light.png" alt="{{shot.alt}}" width="1366" height="768" loading="lazy">
     </picture>
   </div>
 </section>
@@ -76,8 +76,23 @@
     </div>
     <picture class="solpic">
       <source media="(prefers-color-scheme: dark)" srcset="{{root}}shots/sol-{{lang}}-dark.png">
-      <img src="{{root}}shots/sol-{{lang}}-light.png" alt="{{sol.alt}}" width="860" height="732" loading="lazy">
+      <img src="{{root}}shots/sol-{{lang}}-light.png" alt="{{sol.alt}}" width="1366" height="768" loading="lazy">
     </picture>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <h2>{{tl.h2}}</h2>
+    <p class="sub">{{tl.lead}}</p>
+    <div class="cards">
+      <div class="card"><span class="g" aria-hidden="true">✓</span><h3>{{tl1.t}}</h3><p>{{tl1.d}}</p></div>
+      <div class="card"><span class="g" aria-hidden="true">✓</span><h3>{{tl2.t}}</h3><p>{{tl2.d}}</p></div>
+      <div class="card"><span class="g" aria-hidden="true">✓</span><h3>{{tl3.t}}</h3><p>{{tl3.d}}</p></div>
+      <div class="card"><span class="g" aria-hidden="true">✓</span><h3>{{tl4.t}}</h3><p>{{tl4.d}}</p></div>
+      <div class="card"><span class="g" aria-hidden="true">✓</span><h3>{{tl5.t}}</h3><p>{{tl5.d}}</p></div>
+      <div class="card"><span class="g" aria-hidden="true">✓</span><h3>{{tl6.t}}</h3><p>{{tl6.d}}</p></div>
+    </div>
   </div>
 </section>
 

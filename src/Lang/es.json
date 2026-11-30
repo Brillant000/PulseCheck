@@ -90,7 +90,7 @@
   "ui.save": "Guardar informe", "ui.screentest": "Prueba de pantalla", "ui.admin": "Ejecutar como administrador",
   "ui.score": "Puntuación de salud", "ui.problems": "Problemas", "ui.warnings": "Avisos", "ui.ok": "OK",
   "ui.welcome_title": "Listo para analizar su PC",
-  "ui.welcome": "Pulse «Analizar mi PC». El análisis dura aproximadamente un minuto. ¿Acaba de comprar un ordenador? Mire la sección «Comprobaciones de PC nuevo»: revela baterías desgastadas, memoria lenta, software preinstalado no deseado y problemas de activación. Después use «Prueba de pantalla» para buscar píxeles muertos.",
+  "ui.welcome": "Pulse «Analizar mi PC». El análisis dura aproximadamente un minuto. ¿Acaba de comprar un ordenador? Mire la sección «Configuración y ajustes»: revela baterías desgastadas, memoria lenta, software preinstalado no deseado y problemas de activación. La «Prueba de pantalla» (en Ajustes) busca después los píxeles muertos.",
   "ui.screentest_hint": "Prueba de píxeles muertos. Haga clic o pulse una tecla para el siguiente color. Esc para salir.",
   "ac.title": "Comprobación automática", "ac.new": "NUEVO", "ac.on": "ACTIVADA",
   "ac.desc": "PulseCheck revisa su PC por sí solo, en segundo plano, con la frecuencia que elija (en cada inicio, cada día o cada semana). Recibe una notificación con la puntuación y se guarda un informe completo. Sin ventanas y sin enviar nada fuera de su PC.",
@@ -246,7 +246,7 @@
   "sp.privacy": "La prueba intercambia datos aleatorios con los servidores de Cloudflare (speed.cloudflare.com). No se envía ninguna información personal.",
   "sp.err": "No se pudo completar la prueba: {0}. Compruebe su conexión.",
   "sp.cancelled": "Prueba cancelada",
-  "ui.privacy": "100 % local: no se envía nada salvo las pruebas de red (ping, DNS, una pequeña petición web, la prueba de velocidad).",
+  "ui.privacy": "100 % local: no se envía nada salvo las pruebas de red (ping, DNS, una pequeña petición web, la prueba de velocidad) y, si lo pide, la búsqueda de controladores (Windows Update).",
   "ui.not_admin": "No se ejecuta como administrador: algunas pruebas son limitadas.",
   "ui.report_title": "Informe de PulseCheck",
   "ui.attention": "Requiere tu atención", "ui.allgood": "Nada requiere tu atención. Este PC parece sano.", "ui.copy": "Copiar resumen", "ui.copied": "Copiado", "ui.theme": "Cambiar tema claro / oscuro"

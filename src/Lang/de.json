@@ -90,7 +90,7 @@
   "ui.save": "Bericht speichern", "ui.screentest": "Bildschirmtest", "ui.admin": "Als Administrator ausführen",
   "ui.score": "Gesundheitswert", "ui.problems": "Probleme", "ui.warnings": "Warnungen", "ui.ok": "OK",
   "ui.welcome_title": "Bereit, Ihren PC zu prüfen",
-  "ui.welcome": "Klicken Sie auf „Meinen PC prüfen“. Die Prüfung dauert etwa eine Minute. Gerade einen Computer gekauft? Sehen Sie sich den Abschnitt „Prüfungen für neue PCs“ an: Er deckt abgenutzte Akkus, langsamen Speicher, unerwünschte vorinstallierte Software und Aktivierungsprobleme auf. Mit „Bildschirmtest“ suchen Sie anschließend nach defekten Pixeln.",
+  "ui.welcome": "Klicken Sie auf „Meinen PC prüfen“. Die Prüfung dauert etwa eine Minute. Gerade einen Computer gekauft? Sehen Sie sich den Abschnitt „Konfiguration und Einstellungen“ an: Er deckt abgenutzte Akkus, langsamen Speicher, unerwünschte vorinstallierte Software und Aktivierungsprobleme auf. Der „Bildschirmtest“ (in den Einstellungen) sucht anschließend nach defekten Pixeln.",
   "ui.screentest_hint": "Test auf defekte Pixel. Klicken oder eine Taste drücken für die nächste Farbe. Mit Esc beenden.",
   "ac.title": "Automatische Prüfung", "ac.new": "NEU", "ac.on": "AKTIV",
   "ac.desc": "PulseCheck prüft Ihren PC von selbst im Hintergrund, so oft Sie möchten (bei jedem Start, täglich oder wöchentlich). Sie erhalten eine Benachrichtigung mit dem Wert, und ein vollständiger Bericht wird gespeichert. Kein Fenster, nichts verlässt Ihren PC.",
@@ -246,7 +246,7 @@
   "sp.privacy": "Der Test tauscht zufällige Daten mit den Servern von Cloudflare aus (speed.cloudflare.com). Es werden keine persönlichen Informationen gesendet.",
   "sp.err": "Der Test konnte nicht abgeschlossen werden: {0}. Prüfen Sie Ihre Verbindung.",
   "sp.cancelled": "Test abgebrochen",
-  "ui.privacy": "100 % lokal: Es wird nichts gesendet, außer den Netzwerktests (Ping, DNS, eine kleine Webanfrage, der Geschwindigkeitstest).",
+  "ui.privacy": "100 % lokal: Es wird nichts gesendet, außer den Netzwerktests (Ping, DNS, eine kleine Webanfrage, der Geschwindigkeitstest) und, auf Ihren Wunsch, der Treibersuche (Windows Update).",
   "ui.not_admin": "Nicht als Administrator ausgeführt: einige Prüfungen sind eingeschränkt.",
   "ui.report_title": "PulseCheck-Bericht",
   "ui.attention": "Braucht Ihre Aufmerksamkeit", "ui.allgood": "Nichts erfordert Ihre Aufmerksamkeit. Dieser PC wirkt gesund.", "ui.copy": "Zusammenfassung kopieren", "ui.copied": "Kopiert", "ui.theme": "Zwischen hellem und dunklem Design wechseln"

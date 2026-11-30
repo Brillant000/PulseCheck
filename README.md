@@ -1,7 +1,7 @@
 # PulseCheck
 
 **Free, open-source PC and network health check for Windows: a complete check-up with advice tailored to how you use your PC.**
-Run it the day you unbox a PC, before the return window closes, or any time something feels slow or the connection drops.
+Run it any time something feels slow or the connection drops, after buying a PC (before the return window closes), or just to keep your PC in good shape. Every result is explained in plain words, and fixes only happen when you confirm.
 
 **[Website and download](https://brillant000.github.io/PulseCheck/)** · [Latest release](https://github.com/Brillant000/PulseCheck/releases/latest) · [Privacy](https://brillant000.github.io/PulseCheck/privacy.html)
 
@@ -16,15 +16,15 @@ Run it the day you unbox a PC, before the return window closes, or any time some
 | **Health and security** | CPU and memory load, free space, drive health, drivers in error, startup programs, Defender, firewall, Secure Boot, TPM, Windows updates, crashes and disk errors |
 | **Network** | Router, ping, packet loss, jitter, Wi-Fi signal, DNS, web access, proxy and VPN, optional speed test, and a verdict on *where* the connection fails (PC, router, provider or DNS) |
 
-### Solutions, not just problems
+### Improvements, not just problems
 
-The **Solutions** tab compares your hardware with your screen and what you use the PC for (gaming, video/3D/photo, work and study, development) and explains what to change, in order of value:
+The **Improvements** tab compares your hardware with your screen and what you use the PC for (gaming, video/3D/photo, work and study, development) and explains what to change, in order of value:
 
 - **Quick wins, free**: refresh rate stuck below the monitor's maximum, memory not at its rated speed (XMP/EXPO), old graphics driver, Game Mode, startup programs, power plan, low disk space. Each comes with the exact menu to open.
 - **Settings for your hardware**: graphics presets matched to your card and display, the right upscaler (DLSS, FSR or XeSS) and a sensible frame cap.
 - **Upgrades, explained "A + B"**: for example *A: your graphics card is class 4 of 10, B: your 1440p 144 Hz screen needs class 7 → pick a class 7 card*, with a cost range and what to check first (power supply, case, motherboard, RAM type). Laptops are never told to swap a soldered GPU or CPU.
 
-![Solutions tab](docs/shots/sol-en-light.png)
+![Improvements tab](docs/shots/sol-en-light.png)
 
 Performance classes (1 to 10) are estimates kept in [`src/Data/hardware.json`](src/Data/hardware.json). PulseCheck has no ads and no affiliate links.
 
@@ -40,22 +40,29 @@ Next to a warning you may see **Fix**. It never runs by itself: PulseCheck first
 | Full refresh rate | The display mode, only to a mode Windows confirms is supported | Yes |
 | Startup programs | Switches off the ones you tick, like Task Manager. Nothing is uninstalled | Yes |
 | Restart | Restarts in 60 seconds | Cancel during the countdown |
-| Clean temporary files | Deletes temp files older than one day. Skips files in use. Documents, downloads and the Recycle Bin are untouched | No |
+| Clean temporary files | Deletes temp files not used for 3 days. Skips files in use. Photos, videos, documents, archives and programs, downloads and the Recycle Bin are never touched | No |
 | Remove preinstalled Store apps | Removes the Store apps you tick, for your account | No (reinstall from the Store) |
 
 ![Confirmation before a fix](docs/shots/fix-en-light.png)
 
-PulseCheck does not change your antivirus, firewall, drivers or BIOS, and never installs software. For findings it cannot fix safely, the button opens the right Windows page instead.
+The **Fix everything** button of the Diagnostic applies, after a single confirmation, the fixes that need no choice (power plan, refresh rate, proxy, game capture, Game Mode, temporary files); each one stays undoable.
+
+PulseCheck does not change your antivirus, firewall or BIOS and never installs programs. The only thing it can install, when you ask in the Drivers tab, is a driver update that Microsoft publishes through Windows Update. For findings it cannot fix safely, the button opens the right Windows page instead.
 
 Every finding comes with a plain-language fix. You also get a health score out of 100, a "needs your attention" list, a one-click summary to copy, a shareable HTML report and a full-screen dead-pixel test.
 
 English, Français, Español and Deutsch. Light and dark themes follow Windows.
 
-## Speedtest, Solutions and Settings
+## The other tabs
 
-- **Speedtest:** latency, jitter, download and upload speed, and what your connection allows. It exchanges random test data with Cloudflare's servers (speed.cloudflare.com) only when you start it.
-- **Solutions:** the best component to upgrade first for your usage (gaming, video/3D/photo, work, development) and why, with your four main parts compared.
-- **Settings:** launch at Windows startup (listed in Task Manager > Startup), always run as administrator, Desktop icon, theme.
+- **Speedtest:** a mark out of 10 and a verdict in plain words, then for each use (browsing, 4K, online gaming, group video calls) the minimum it asks for against what you have, a tip when something is tight and the last tests. It exchanges random test data with Cloudflare's servers (speed.cloudflare.com) only when you start it.
+- **Cleanup:** removes temporary files, thumbnail cache, old error reports and (as administrator) the Windows temp and update caches, after a confirmation. Pictures, videos, documents, archives and programs in a Temp folder are never deleted, the Recycle Bin is only emptied if you tick it, and a text list of every deleted file is kept.
+- **Drivers:** looks for the driver updates Windows Update offers for your PC and installs the ones you choose (administrator mode). Only drivers published by Microsoft.
+- **Improvements:** the best component to upgrade first for your usage (gaming, video/3D/photo, work, development) and why, with your four main parts compared.
+- **Settings:** launch at Windows startup (listed in Task Manager > Startup), always run as administrator, include the quick speed estimate in the analysis, Desktop icon, theme, screen test.
+- **PDF and HTML reports**, and a score trend over your last analyses. You can set a finding aside with **Ignore** (it stops counting in the score, and comes back with **Show again**).
+
+The Improvements and Speedtest tabs are planned as a Premium subscription (30-day free trial); everything else stays free and open source.
 ## Automatic check
 
 PulseCheck can check your PC by itself, in the background, without opening a window: after each startup, once a day or once a week. Each check is read-only, saves an HTML report in `Documents\PulseCheck\Rapports` and shows a notification with the score. It is offered at first launch, off until you turn it on, needs no administrator rights, and can be turned off from the same card. The checks follow PulseCheck's fixed diagnostic rules; nothing is sent anywhere.

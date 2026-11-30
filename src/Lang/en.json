@@ -90,7 +90,7 @@
   "ui.save": "Save report", "ui.screentest": "Screen test", "ui.admin": "Run as administrator",
   "ui.score": "Health score", "ui.problems": "Problems", "ui.warnings": "Warnings", "ui.ok": "OK",
   "ui.welcome_title": "Ready to check your PC",
-  "ui.welcome": "Click “Scan my PC”. The scan takes about a minute. Just bought a computer? Look at the “New-PC checks” section: it reveals worn batteries, slow memory, unwanted preinstalled software and activation problems. Then use “Screen test” to look for dead pixels.",
+  "ui.welcome": "Click “Scan my PC”. The scan takes about a minute. Just bought a computer? Look at the “Setup and settings” section: it reveals worn batteries, slow memory, unwanted preinstalled software and activation problems. The “Screen test” (in Settings) then looks for dead pixels.",
   "ui.screentest_hint": "Dead-pixel test. Click or press any key for the next colour. Press Esc to exit.",
   "ac.title": "Automatic check", "ac.new": "NEW", "ac.on": "ON",
   "ac.desc": "PulseCheck checks your PC by itself in the background, as often as you choose (every startup, every day or every week). You get a notification with the score and a full report is saved. No window, nothing leaves your PC.",
@@ -246,7 +246,7 @@
   "sp.privacy": "The test exchanges random data with Cloudflare's servers (speed.cloudflare.com). No personal information is sent.",
   "sp.err": "The test could not be completed: {0}. Check your connection.",
   "sp.cancelled": "Test cancelled",
-  "ui.privacy": "100 % local: nothing is sent anywhere except the network tests (ping, DNS, a small web request, the speed test).",
+  "ui.privacy": "100 % local: nothing is sent anywhere except the network tests (ping, DNS, a small web request, the speed test) and, when you ask, the driver search (Windows Update).",
   "ui.not_admin": "Not running as administrator: a few checks are limited.",
   "ui.report_title": "PulseCheck report",
   "ui.attention": "Needs your attention", "ui.allgood": "Nothing needs your attention. This PC looks healthy.", "ui.copy": "Copy summary", "ui.copied": "Copied", "ui.theme": "Switch light / dark theme"

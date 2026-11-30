@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Datenschutzerklärung â€“ PulseCheck</title>
-<meta name="description" content="Kostenloser Windows-Check für neue PCs: echte Spezifikationen, Akku, Speicher, vorinstallierte Software, Laufwerke, Sicherheit, Netzwerk. Open Source, lokal.">
+<meta name="description" content="Kostenloser Open-Source-Windows-Check: Zustand, Sicherheit, Treiber, Speicher, Netzwerk und Geschwindigkeit, in einfachen Worten erklärt und mit Korrekturen per Klick. 100 % lokal.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F5F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1317" media="(prefers-color-scheme: dark)">
@@ -19,7 +19,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PulseCheck">
 <meta property="og:title" content="Datenschutzerklärung â€“ PulseCheck">
-<meta property="og:description" content="Kostenloser Windows-Check für neue PCs: echte Spezifikationen, Akku, Speicher, vorinstallierte Software, Laufwerke, Sicherheit, Netzwerk. Open Source, lokal.">
+<meta property="og:description" content="Kostenloser Open-Source-Windows-Check: Zustand, Sicherheit, Treiber, Speicher, Netzwerk und Geschwindigkeit, in einfachen Worten erklärt und mit Korrekturen per Klick. 100 % lokal.">
 <meta property="og:url" content="https://brillant000.github.io/PulseCheck/de/privacy.html">
 <meta property="og:image" content="https://brillant000.github.io/PulseCheck/og.png">
 <meta property="og:locale" content="de_DE">
@@ -46,27 +46,29 @@
 <main id="main">
   <div class="wrap prose">
     <h1>Datenschutzerklärung</h1>
-    <p class="upd">Zuletzt aktualisiert: 27. November 2026</p>
+    <p class="upd">Zuletzt aktualisiert: 30. November 2026</p>
 
     <h2>Kurz gesagt</h2>
     <p>PulseCheck läuft auf Ihrem PC. Es erhebt, speichert oder sendet keine personenbezogenen Daten, weder an uns noch an Dritte. Es gibt keine Konten, keine Analyse und keine Werbung.</p>
 
     <h2>Was die App ausliest</h2>
-    <p>Für ihre Prüfungen liest die App Informationen über Ihren Computer aus: Hardware- und Betriebssystemdetails, Laufwerks- und Akkuzustand, Sicherheitseinstellungen, Namen installierter Software, Zusammenfassungen des Ereignisprotokolls und die Netzwerkkonfiguration. Diese Informationen bleiben auf Ihrem PC. Sie erscheinen im App-Fenster und, nur wenn Sie Bericht speichern wählen, in einer HTML-Datei, die Sie selbst speichern. Der Bericht enthält den Namen Ihres Computers; entfernen Sie ihn vor dem Teilen, wenn Sie möchten.</p>
-    <p>Der Reiter Lösungen arbeitet vollständig auf Ihrem PC mit den oben genannten Informationen. Er enthält weder Werbung noch Affiliate-Links, und Ihre Hardware-Liste wird nirgendwohin gesendet.</p>
+    <p>Für seine Prüfungen liest die App Informationen über Ihren Computer: Hardware- und Betriebssystemdaten, Laufwerks- und Akkuzustand, Sicherheitseinstellungen, Namen installierter Software, Zusammenfassungen des Ereignisprotokolls, ausstehende Updates und Netzwerkkonfiguration. Diese Informationen bleiben auf Ihrem PC. Sie erscheinen im App-Fenster und, nur wenn Sie Bericht speichern wählen, in einer HTML- oder PDF-Datei, die Sie selbst speichern. Der Bericht enthält den Namen Ihres Computers; entfernen Sie ihn vor dem Teilen, wenn Sie möchten.</p>
+    <p>Die Registerkarte Verbesserungen arbeitet vollständig auf Ihrem PC mit den oben genannten Informationen. Sie enthält weder Werbung noch Affiliate-Links, und Ihre Hardwareliste wird nirgendwohin gesendet.</p>
     <p>Stößt PulseCheck auf einen unerwarteten Fehler, speichert es technische Details in einer Protokolldatei im PulseCheck-Ordner Ihrer lokalen Anwendungsdaten. Es wird nichts gesendet. Wenn Sie ein Problem melden, prüfen Sie die Datei vor dem Teilen, da sie Dateipfade enthalten kann.</p>
+    <p>Die App bewahrt außerdem einige kleine Dateien auf Ihrem PC auf und sendet sie nie: Ihre Einstellungen, die letzten Geschwindigkeitstests, die Bewertung Ihrer letzten Analysen und die Listen dessen, was jede Bereinigung gelöscht hat.</p>
 
     <h2>Was die App über das Netzwerk sendet</h2>
-    <p>Nur der Verbindungstest nutzt das Netzwerk. Er kontaktiert öffentliche Server und sendet keine Informationen über Sie oder Ihren PC, abgesehen von dem, was jede Internetverbindung preisgibt, etwa Ihre IP-Adresse.</p>
+    <p>Nur die Verbindungstests und, wenn Sie sie starten, der Speedtest und die Treibersuche nutzen das Netzwerk. Sie kontaktieren öffentliche Server und senden keine Informationen über Sie oder Ihren PC, über das hinaus, was jede Internetverbindung preisgibt, etwa Ihre IP-Adresse.</p>
     <ul>
       <li>Ping an Ihren Router, an 1.1.1.1 (Cloudflare) und an 8.8.8.8 (Google)</li>
       <li>Eine DNS-Abfrage und eine HTTPS-Verbindung zu www.microsoft.com</li>
       <li>Eine kleine Anfrage an www.msftconnecttest.com zur Erkennung von Captive Portals</li>
-      <li>Optional: ein 10-MB-Download von speed.cloudflare.com für den Geschwindigkeitstest</li>
+      <li>Die schnelle Geschwindigkeitsschätzung der Analyse (ein Download von 10 MB) und, nur wenn Sie sie starten, die Registerkarte Speedtest: zufällige Testdaten, die von speed.cloudflare.com (Cloudflare) heruntergeladen und dorthin hochgeladen werden. Es werden keine Daten über Sie gesendet</li>
+      <li>Die Registerkarte Treiber, nur wenn Sie suchen oder installieren: Windows Update (Microsoft) wird nach den für Ihren PC verfügbaren Treiber-Updates gefragt und lädt die von Ihnen gewählten herunter. PulseCheck sendet nichts weiter</li>
     </ul>
 
     <h2>Was die App ändert</h2>
-    <p>Das Prüfen ändert nichts. Wenn Sie auf Beheben klicken und bestätigen, wendet PulseCheck nur die angekündigte Änderung an: eine Windows-Einstellung für Ihr Konto, einen Autostart-Eintrag, temporäre Dateien oder eine von Ihnen angekreuzte Microsoft-Store-App. Es installiert keine Software und ändert weder Virenschutz noch Firewall. Jede Änderung wird in einer Protokolldatei im PulseCheck-Ordner Ihrer lokalen Anwendungsdaten festgehalten, und die meisten lassen sich in der App rückgängig machen.</p>
+    <p>Die Analyse ändert nichts. Wenn Sie auf Beheben, Bereinigen oder Installieren klicken und bestätigen, wendet PulseCheck nur das an, was es angekündigt hat: eine Windows-Einstellung für Ihr Konto, einen Autostart-Eintrag, temporäre und Cache-Dateien, eine von Ihnen angekreuzte Microsoft-Store-App oder ein aus Windows Update gewähltes Treiber-Update. Es installiert keine Programme, löscht nie Ihre Fotos, Dokumente oder Programme und ändert weder Ihr Antivirus noch Ihre Firewall. Korrekturen werden in einer Protokolldatei im Ordner PulseCheck Ihrer lokalen App-Daten festgehalten, und jede Bereinigung erzeugt eine Liste der gelöschten Dateien.</p>
 
     <h2>Diese Website</h2>
     <p>Diese Seite wird auf GitHub Pages gehostet. Sie verwendet keine Cookies, keine Analyse und keine fremden Schriften oder Skripte. GitHub kann als Host technische Daten wie IP-Adressen nach seiner eigenen Datenschutzerklärung verarbeiten. Downloads liefert GitHub Releases aus.</p>
@@ -81,7 +83,7 @@
 <footer class="site">
   <div class="wrap">
     <div class="cols">
-      <strong>PulseCheck 1.4.0</strong>
+      <strong>PulseCheck 1.7.3</strong>
       <a href="privacy.html">Datenschutz</a>
       <a href="https://github.com/Brillant000/PulseCheck">Quellcode</a>
       <a href="https://github.com/Brillant000/PulseCheck/releases">Versionen</a>

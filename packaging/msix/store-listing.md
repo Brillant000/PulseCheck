@@ -1,32 +1,37 @@
 # Store listing text (copy into Partner Center > PulseCheck > Store listing)
 
-Submitted on 2026-11-27 (version 1.4.1.0, submission 1): EN/FR/ES/DE listings use this text, with the
-"Guided fixes" bullet adapted to the Store package. The certification note is the 500-character short form.
+Current text, version 1.7.3. The Spanish and German listings follow the same structure (see the site strings in
+`site/lang/es.json` and `site/lang/de.json`). The certification note is the 500-character short form at the end.
 
 ## English (en-us)
 
 **Product name:** PulseCheck
 
 **Short description (max 100 characters):**
-Free PC and network health check with tailored advice and fixes you confirm one by one.
+Free PC and network health check, with tailored advice and fixes you confirm one by one.
 
 **Description:**
-Just unboxed a new PC? PulseCheck checks it in a few minutes, so you can spot problems while you can still return it.
+PulseCheck checks the health of your PC and your network in a few minutes, explains every result in plain words and fixes what it safely can, with your confirmation. Also ideal to check a new PC while you can still return it.
 
-- Hardware and new-PC checks: Windows activation, memory speed and channels (XMP/EXPO), battery wear, preinstalled extras, drive health, display refresh rate.
-- Health and security: CPU and memory load, free space, drivers in error, startup programs, Defender, firewall, Secure Boot, TPM, Windows updates, crashes.
+- Health and security: CPU and memory load, free space, drivers in error, startup programs, Defender or your antivirus, firewall, Secure Boot, TPM, pending Windows updates, crashes.
+- Setup and settings: Windows activation, memory speed and channels (XMP/EXPO), battery wear, preinstalled extras, drive health, display refresh rate.
 - Network: router, ping, packet loss, jitter, Wi-Fi signal, DNS, and a verdict on where the connection fails (PC, router, provider or DNS).
-- Solutions: quick free wins, settings for your graphics card and screen, and upgrade advice explained as "A + B" for gaming, video/3D/photo, work or development.
-- Guided fixes: next to some warnings (power plan, display refresh rate, temporary files, preinstalled apps) press Fix. PulseCheck shows exactly what it will change and asks you to confirm. For Windows settings such as game capture, Game Mode, startup apps or proxy, it opens the right Settings page for you.
+- Guided fixes: next to some warnings (power plan, display refresh rate, temporary files, preinstalled apps) press Fix. The Fix everything button applies, after one confirmation, the ones that need no choice. PulseCheck shows exactly what it will change and asks you to confirm.
+- Disk cleanup: removes temporary files, caches and old error reports after confirmation, and lists every deleted file. Photos, documents and programs are never touched; the Recycle Bin is emptied only if you tick it.
+- Drivers: looks for the driver updates Windows Update offers for your PC and installs the ones you choose (administrator mode).
+- Improvements: quick free wins, settings for your graphics card and screen, and the best investment for how you use your PC (gaming, video/3D/photo, work, development), explained as "A + B".
+- Speed test: download, upload, response time and stability in plain words: what your connection allows for 4K video, gaming and video calls.
+- Automatic check (optional): PulseCheck checks your PC in the background at every startup, every day or every week and sends a notification with the score. Off until you turn it on.
+- Reports and settings: save the result as PDF or HTML, follow the score over time, set a finding aside with Ignore, launch at Windows startup, always run as administrator.
 
-Private by design: everything runs on your PC. No account, no telemetry, no ads, nothing uploaded. Scanning is read-only. PulseCheck never changes your antivirus, firewall, drivers or BIOS and never installs software.
+Private by design: everything runs on your PC. No account, no telemetry, no ads, no personal data sent (the speed test and the driver search contact Cloudflare and Windows Update only when you start them). Scanning is read-only. PulseCheck never changes your antivirus, firewall or BIOS and never installs programs; the only thing it can install, when you ask, is a driver that Microsoft publishes through Windows Update.
 
 Available in English, French, Spanish and German. Free and open source (MIT).
 
 **What's new in this version:**
-First Microsoft Store release.
+Diagnostic reliability and clarity: harmless error events no longer inflate the count, a crash is counted once, Norton or McAfee no longer make Defender look off, free space is judged on percentage and size, pending updates are listed, startup programs are named, plus Ignore, a score trend and a plain-words reason under each warning. The speed test is explained in plain words. New: Cleanup, Drivers, Fix everything, PDF report, side menu and a Premium screen.
 
-**Keywords:** PC health, new PC, diagnostic, network, ping, Wi-Fi, FPS, startup programs, benchmark, system check
+**Keywords:** PC health, diagnostic, network, ping, Wi-Fi, speed test, startup programs, drivers, cleanup, system check
 
 **Privacy policy URL:** https://brillant000.github.io/PulseCheck/privacy.html
 **Website:** https://brillant000.github.io/PulseCheck/
@@ -40,33 +45,26 @@ First Microsoft Store release.
 Diagnostic gratuit du PC et du réseau, avec des conseils sur mesure et des corrections que vous confirmez une à une.
 
 **Description :**
-Vous venez de déballer un PC neuf ? PulseCheck le vérifie en quelques minutes, pour repérer les problèmes tant que vous pouvez encore le retourner.
+PulseCheck vérifie la santé de votre PC et de votre réseau en quelques minutes, explique chaque résultat en langage clair et corrige ce qu'il peut en toute sécurité, avec votre confirmation. Idéal aussi pour contrôler un PC neuf tant que vous pouvez encore le retourner.
 
-- Matériel et contrôles PC neuf : activation de Windows, vitesse et canaux de la mémoire (XMP/EXPO), usure de la batterie, logiciels préinstallés, état des disques, fréquence de l'écran.
-- Santé et sécurité : charge du processeur et de la mémoire, espace libre, pilotes en erreur, programmes au démarrage, Defender, pare-feu, Secure Boot, TPM, mises à jour, plantages.
+- Santé et sécurité : charge du processeur et de la mémoire, espace libre, pilotes en erreur, programmes au démarrage, Defender ou votre antivirus, pare-feu, Secure Boot, TPM, mises à jour Windows en attente, plantages.
+- Configuration et réglages : activation de Windows, vitesse et canaux de la mémoire (XMP/EXPO), usure de la batterie, logiciels préinstallés, état des disques, fréquence de l'écran.
 - Réseau : routeur, ping, perte de paquets, gigue, signal Wi-Fi, DNS, et un verdict sur l'endroit où la connexion échoue (PC, routeur, fournisseur ou DNS).
-- Solutions : gains rapides gratuits, réglages adaptés à votre carte graphique et à votre écran, conseils de mise à niveau expliqués en « A + B » pour le jeu, la vidéo/3D/photo, le travail ou le développement.
-- Corrections en un clic : à côté d'un avertissement, cliquez sur Corriger. PulseCheck montre exactement ce qu'il va modifier et vous demande de confirmer. La plupart des corrections peuvent être annulées.
+- Corrections guidées : à côté d'un avertissement, cliquez sur Corriger. Le bouton « Tout corriger » applique d'un coup, après une seule confirmation, celles qui ne demandent aucun choix. PulseCheck montre exactement ce qu'il va modifier et vous demande de confirmer.
+- Nettoyage du disque : supprime fichiers temporaires, caches et anciens rapports d'erreurs après confirmation, et liste chaque fichier supprimé. Vos photos, documents et programmes ne sont jamais touchés ; la corbeille n'est vidée que si vous le cochez.
+- Pilotes : cherche les pilotes proposés par Windows Update pour votre PC et installe ceux que vous choisissez (mode administrateur).
+- Améliorations : gains rapides gratuits, réglages adaptés à votre carte graphique et à votre écran, et le meilleur investissement selon votre usage (jeu, vidéo/3D/photo, travail, développement), expliqué en « A + B ».
+- Speedtest : débit descendant et montant, temps de réponse et stabilité, en langage clair : ce que permet votre connexion pour la 4K, le jeu et les appels vidéo.
+- Contrôle automatique (optionnel) : PulseCheck vérifie votre PC en arrière-plan à chaque démarrage, chaque jour ou chaque semaine et vous envoie une notification avec le score. Désactivé tant que vous ne l'activez pas.
+- Rapports et paramètres : enregistrez le résultat en PDF ou en HTML, suivez le score dans le temps, mettez un point de côté avec Ignorer, lancez PulseCheck au démarrage de Windows, toujours en administrateur.
 
-Respect de la vie privée : tout se passe sur votre PC. Pas de compte, pas de télémétrie, pas de publicité, rien n'est envoyé. L'analyse est en lecture seule. PulseCheck ne modifie jamais votre antivirus, votre pare-feu, vos pilotes ou le BIOS et n'installe aucun logiciel.
+Respect de la vie privée : tout se passe sur votre PC. Pas de compte, pas de télémétrie, pas de publicité, aucune donnée personnelle envoyée (le Speedtest et la recherche de pilotes contactent Cloudflare et Windows Update uniquement quand vous les lancez). L'analyse est en lecture seule. PulseCheck ne modifie jamais votre antivirus, votre pare-feu ou le BIOS et n'installe aucun programme ; la seule chose qu'il peut installer, à votre demande, est un pilote que Microsoft publie via Windows Update.
 
 Disponible en français, anglais, espagnol et allemand. Gratuit et open source (MIT).
 
 **Nouveautés :**
-Première version sur le Microsoft Store.
+Diagnostic plus fiable et plus clair : les erreurs sans gravité ne gonflent plus le compteur, un plantage compte une fois, Norton ou McAfee ne font plus apparaître Defender comme éteint, l'espace libre est jugé en pourcentage et en taille, les mises à jour en attente sont listées, les programmes au démarrage sont nommés, avec Ignorer, l'évolution du score et une phrase d'explication sous chaque avertissement. Le Speedtest est expliqué en langage clair. Nouveau : Nettoyage, Pilotes, Tout corriger, rapport PDF, menu latéral et écran Premium.
 
-## Screenshots to upload (already in the repo)
+## Notes for certification (field "Notes for certification", 500 characters max)
 
-`docs/shots/app-en-light.png` and `sol-en-light.png` (1004 x 721), `fix-en-light.png` (564 x 518).
-The Partner Center form states its own minimum size and format: check it when you upload. If these are too
-small, take new screenshots of the installed app at a larger window size (about 1366 x 768 or more).
-
-## Notes for certification (field "Notes for certification")
-
-PulseCheck is a desktop system-health utility (packaged with runFullTrust). Scanning is read-only. Optional fixes
-change the signed-in user's own Windows settings (HKCU registry values, power plan, display mode, startup entries,
-removal of Store apps the user ticks) only after an explicit confirmation dialog, and each change is logged locally.
-In the packaged version, registry-based settings are not changed by the app (it opens Windows Settings instead).
-No data leaves the device except the connectivity test (ping to the router, 1.1.1.1, 8.8.8.8,
-HTTPS to microsoft.com and msftconnecttest.com; an optional 10 MB download from speed.cloudflare.com).
-No sign-in is needed. Source: https://github.com/Brillant000/PulseCheck
+Free open-source PC health utility (github.com/Brillant000/PulseCheck). Scanning is read-only (Win32/WMI/PowerShell). Changes need explicit confirmation: fixes, disk cleanup (temp/cache folders only, never user files) and driver install via the Windows Update API (admin). Opt-in: automatic check (startup entry, weekly task via the pulsecheck.exe alias). Speed test sends only random data to speed.cloudflare.com. No account or personal data.

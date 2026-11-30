@@ -1,10 +1,10 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace PulseCheck;
 
 public enum SugKind { Quick, Settings, Upgrade }
 
-/// <summary>The four parts compared in the Solutions tab.</summary>
+/// <summary>The four parts compared in the Improvements tab.</summary>
 public enum Part { Gpu, Cpu, Memory, Storage }
 
 /// <summary>One recommendation: why (A + B), what to do, and what to check before buying.</summary>

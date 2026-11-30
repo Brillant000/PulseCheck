@@ -272,6 +272,19 @@ public class ToolsTests : IDisposable
     }
 
     [Fact]
+    public void The_one_click_temp_fix_also_never_deletes_photos_documents_or_programs()
+    {
+        File_("photo.jpg", 100, 400); File_("rapport.docx", 100, 400); File_("outil.exe", 100, 400); File_("junk.tmp", 100, 400); File_("recent.tmp", 100, 1);
+        var fix = new CleanTempFix { TempDir = dir };
+        fix.Apply(null);
+        Assert.True(File.Exists(Path.Combine(dir, "photo.jpg")));
+        Assert.True(File.Exists(Path.Combine(dir, "rapport.docx")));
+        Assert.True(File.Exists(Path.Combine(dir, "outil.exe")));
+        Assert.True(File.Exists(Path.Combine(dir, "recent.tmp")));          // younger than 3 days
+        Assert.False(File.Exists(Path.Combine(dir, "junk.tmp")));
+    }
+
+    [Fact]
     public void A_category_that_must_be_skipped_is_left_untouched()
     {
         File_("old.tmp", 100, 30);

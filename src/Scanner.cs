@@ -22,7 +22,7 @@ public sealed class Scanner
 
     public bool Speed { get; init; } = true;
 
-    /// <summary>Detailed hardware profile, read during the scan and used by the Solutions tab.</summary>
+    /// <summary>Detailed hardware profile, read during the scan and used by the Improvements tab.</summary>
     public HardwareInfo Hardware { get; private set; } = new();
 
     public static bool IsAdmin =>

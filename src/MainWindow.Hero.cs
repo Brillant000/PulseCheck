@@ -72,18 +72,17 @@ public partial class MainWindow
         string delta = pts[^1].Score == pts[^2].Score ? Loc.T("ui.trend_same")
             : Loc.T(pts[^1].Score > pts[^2].Score ? "ui.trend_up" : "ui.trend_down", Math.Abs(pts[^1].Score - pts[^2].Score));
         sp.Children.Add(Text(Loc.T("ui.trend", pts.Count) + "  ·  " + delta, 12.5, null, "Muted"));
-        var bars = new Grid { Height = 34, Margin = new Thickness(0, 6, 0, 0) };
+        // fixed-width bars, so that two analyses do not give two huge blocks
+        var bars = new StackPanel { Orientation = Orientation.Horizontal, Height = 34, Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         for (int i = 0; i < pts.Count; i++)
         {
-            bars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             int s = pts[i].Score;
-            var b = new Border
+            bars.Children.Add(new Border
             {
-                Background = Theme.Br(s >= 85 ? "Ok" : s >= 60 ? "Warn" : "Bad"), CornerRadius = new CornerRadius(3, 3, 0, 0), Margin = new Thickness(2, 0, 2, 0),
+                Width = 26, Background = Theme.Br(s >= 85 ? "Ok" : s >= 60 ? "Warn" : "Bad"), CornerRadius = new CornerRadius(3, 3, 0, 0), Margin = new Thickness(0, 0, 4, 0),
                 VerticalAlignment = VerticalAlignment.Bottom, Height = Math.Max(3, 34 * s / 100.0), Opacity = i == pts.Count - 1 ? 1 : 0.55,
                 ToolTip = $"{pts[i].When:g} · {s}/100",
-            };
-            Grid.SetColumn(b, i); bars.Children.Add(b);
+            });
         }
         sp.Children.Add(bars);
         return sp;
