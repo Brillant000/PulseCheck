@@ -110,6 +110,15 @@ public class ToolsTests : IDisposable
     }
 
     [Fact]
+    public void A_jitter_a_little_over_the_limit_is_a_point_to_watch_not_an_insufficient_connection()
+    {
+        var v = SpeedAdvice.Evaluate(69, 78, 33, 43.5);
+        Assert.Equal(SpeedLevel.Bad, v.Rows.Single(r => r.NameKey == "sp.u_game").Level);   // the row itself is flagged
+        Assert.Equal(SpeedLevel.Tight, v.Level);                                            // the overall verdict stays measured
+        Assert.True(v.Score >= 8);
+    }
+
+    [Fact]
     public void A_very_slow_line_is_bad_for_4K_and_the_score_is_low()
     {
         var v = SpeedAdvice.Evaluate(3, 1, 80, 10);

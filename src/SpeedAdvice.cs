@@ -28,6 +28,8 @@ public static class SpeedAdvice
             Row("sp.u_call", false, CallUpMbps, upMbps, upMbps / CallUpMbps),
         };
         var worst = rows.Max(r => r.Level);
+        // one use only a little under its minimum (for example a jitter of 43 ms against a limit of 30) is "a point to watch", not "insufficient"
+        if (worst == SpeedLevel.Bad && rows.Min(r => r.Ratio) >= 0.5) worst = SpeedLevel.Tight;
         int score = (int)Math.Round(10 * rows.Average(r => Math.Min(1.0, r.Ratio / 3)));
         string? tip = null;
         if (rows[2].Level >= SpeedLevel.Tight) tip = "sp.tip_wifi";
